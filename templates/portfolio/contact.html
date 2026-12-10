@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<section class="page-hero theme-white"><div class="container-text">
+  <p class="eyebrow muted">Contact</p><h1 class="t-hero">Start a conversation.</h1>
+  <p class="t-intro muted">{{ profile.contact_introduction|default:'[PLACEHOLDER: Add how you would like visitors to contact you.]' }}</p>
+</div></section>
+<section class="section theme-light"><div class="container-text">
+  <div class="contact-panel">
+    {% if profile.email %}<div class="contact-row"><div><p class="eyebrow muted">Email</p><h2 class="t-headline-reduced">Say hello.</h2></div><div><a class="link-more t-body" href="mailto:{{ profile.email }}">{{ profile.email }}</a></div></div>{% endif %}
+    {% if profile.github_url %}<div class="contact-row"><div><p class="eyebrow muted">GitHub</p><h2 class="t-headline-reduced">Explore the source.</h2></div><div><a class="link-more t-body" href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer">GitHub profile<span class="visually-hidden"> (opens in a new tab)</span></a></div></div>{% endif %}
+    {% if profile.linkedin_url %}<div class="contact-row"><div><p class="eyebrow muted">LinkedIn</p><h2 class="t-headline-reduced">Stay connected.</h2></div><div><a class="link-more t-body" href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></div></div>{% endif %}
+  </div>
+</div></section>
+{% endblock %}

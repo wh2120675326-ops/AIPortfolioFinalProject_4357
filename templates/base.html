@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="description" content="{% block description %}An AI course portfolio of projects, reflections, and learning.{% endblock %}">
+  <title>{% block title %}AI Portfolio{% endblock %} · AI Portfolio</title>
+  <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/apple-web/apple-web.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'css/personal-ai.css' %}">
+  <script src="{% static 'vendor/apple-web/apple-web.js' %}" defer></script>
+  <script src="{% static 'js/site.js' %}" defer></script>
+  <script src="{% static 'js/personal-ai.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip-link t-body-reduced" href="#main">Skip to content</a>
+  {% include 'includes/navigation.html' %}
+  {% if has_placeholders %}
+  <aside class="draft-notice t-caption" aria-label="Content status">
+    Course portfolio in progress. Content marked <span class="notice-label">PLACEHOLDER</span> is awaiting real project details.
+  </aside>
+  {% endif %}
+  <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+  {% include 'includes/footer.html' %}
+  {% if project.slug != 'personal-ai-chatbot' %}
+    {% include 'includes/personal_ai_chat.html' with chat_mode='floating' %}
+  {% endif %}
+</body>
+</html>

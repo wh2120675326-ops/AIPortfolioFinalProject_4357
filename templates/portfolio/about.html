@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}About{% endblock %}
+{% block content %}
+<section class="page-hero theme-white"><div class="container-text">
+  <p class="eyebrow muted">About</p><h1 class="t-hero">The person behind the projects.</h1>
+  <p class="t-intro muted">The person behind the portfolio.</p>
+</div></section>
+<section class="section theme-light"><div class="container-text"><div class="row align-items-start">
+  <div class="col-12 col-md-5">
+    {% if profile.portrait %}<img class="portrait" src="{% static profile.portrait %}" alt="Portrait of {{ profile.display_name }}" width="600" height="750">{% else %}<div class="portrait portrait-placeholder"><span class="eyebrow muted">{{ profile.display_name }}</span><p class="t-headline-reduced">Portrait to be added.</p></div>{% endif %}
+  </div>
+  <div class="col-12 col-md-7 about-copy">
+    <p class="eyebrow muted">The introduction</p><h2 class="t-section">{{ profile.display_name|default:'[Your name]' }}</h2>
+    <div class="t-body prose">{{ profile.about|default:'[PLACEHOLDER: Add your real background, education, and interests.]'|linebreaks }}</div>
+    <div class="about-focus"><p class="eyebrow muted">Looking ahead</p><h3 class="t-headline-reduced">Learning in progress.</h3><div class="t-body prose">{{ profile.learning_focus|default:'[PLACEHOLDER: Add your current learning focus.]'|linebreaks }}</div></div>
+    <a class="link-more t-body" href="{% url 'portfolio:skills' %}">Explore skills</a>
+  </div>
+</div></div></section>
+<section class="section theme-white"><div class="container-text lockup">
+  <p class="eyebrow muted">The portfolio</p><h2 class="t-headline">Work with context.</h2>
+  <p class="t-intro muted">This site brings together the required AI course projects. Each detail page makes room for the business problem, tools, personal contribution, challenges, and reflection.</p>
+  <div class="about-cta"><a class="link-more t-body" href="{% url 'portfolio:projects' %}">Browse the projects</a></div>
+</div></section>
+{% endblock %}

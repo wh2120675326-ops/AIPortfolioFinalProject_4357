@@ -1,0 +1,73 @@
+{% load static %}
+<div class="courtly-launch theme-white"><div class="container-text">
+  <a class="button" href="{{ courtly_live_url }}" target="_blank" rel="noopener noreferrer">Launch Live Demo<span class="visually-hidden"> (opens in a new tab)</span></a>
+  <p class="t-body-reduced muted">Open the independently deployed application. League management requires an account; spectators use a division's spectator code.</p>
+</div></div>
+<nav class="courtly-nav theme-white" aria-label="Courtly case study sections"><div class="container courtly-nav-links t-body-reduced">
+  <a href="#overview">Overview</a><a href="#business-problem">Problem &amp; solution</a><a href="#features">Features</a><a href="#architecture">Architecture</a><a href="#process">Development</a><a href="#code">Code</a><a href="#visual">Screenshots</a>
+</div></nav>
+
+<section class="section theme-light" id="overview"><div class="container-text lockup">
+  <p class="eyebrow muted">Project overview</p><h2 class="t-headline">Keep the season moving.</h2>
+  <p class="t-intro muted">Courtly brings league setup, scheduling, scores, standings, and playoffs into one Django application. An organizer can plan the competition; players and spectators can follow it through their own access paths.</p>
+  <figure class="courtly-overview-image"><a class="courtly-image-link" href="{% static 'images/projects/courtly/dashboard.jpg' %}" target="_blank" rel="noopener noreferrer" data-courtly-image data-image-title="League dashboard" data-image-alt="Courtly's original local demo dashboard with a sample league and overview totals." aria-label="Enlarge overview screenshot"><img src="{% static 'images/projects/courtly/dashboard.jpg' %}" alt="Courtly's original local demo dashboard with a sample league and overview totals." width="1440" height="1348"></a><figcaption class="t-caption muted">Original local demo capture. Screenshots illustrate the application; live account data may differ.</figcaption></figure>
+</div></section>
+
+<section class="section theme-white" id="business-problem"><div class="container-text">
+  <div class="lockup"><p class="eyebrow muted">Problem &amp; solution</p><h2 class="t-headline">More control. Fewer conflicts.</h2><p class="t-intro muted">{{ project.business_problem }}</p></div>
+  <div class="row courtly-problem-grid">
+    <div class="col-12 col-md-6"><div class="stack"><h3 class="t-eyebrow">The organizer's problem</h3><p class="t-body muted">A rigid round-robin limit may not match the number of games an organizer wants. Extra sessions, shared courts, repeated opponents, and score corrections add constraints that a simple match list cannot resolve.</p></div></div>
+    <div class="col-12 col-md-6"><div class="stack"><h3 class="t-eyebrow">The application's response</h3><p class="t-body muted">Configure counts, sessions, courts, and duration; preview the result; validate conflicts before saving. Keep later score changes authorized, traceable, and consistent with the season's standings.</p></div></div>
+  </div>
+  <p class="courtly-example t-body">A concrete example from the source tests: four fixed teams can request 16 total matches through repeated matchups. The schedule still has to fit the selected courts, time windows, and participants.</p>
+</div></section>
+
+<section class="section theme-light" id="features"><div class="container">
+  <div class="section-header"><div class="stack"><p class="eyebrow muted">Key features</p><h2 class="t-section">From first setup to final score.</h2></div></div>
+  <div class="row">{% for item in courtly_features %}<div class="col-12 col-md-6"><article class="courtly-feature h-100 stack"><h3 class="t-eyebrow">{{ item.title }}</h3><p class="t-body muted">{{ item.text }}</p></article></div>{% endfor %}</div>
+  <div class="courtly-access"><h3 class="t-headline-reduced">Different roles. Clear boundaries.</h3><div class="row">
+    <div class="col-12 col-md-4 stack"><h4 class="t-eyebrow">Organizer / co-administrator</h4><p class="t-body-reduced muted">Manage the league, schedule matches, review scores, and confirm results. Permissions are league-specific.</p></div>
+    <div class="col-12 col-md-4 stack"><h4 class="t-eyebrow">Player</h4><p class="t-body-reduced muted">Join through a player code and view a division. If enabled, submit scores only for the player's own matches.</p></div>
+    <div class="col-12 col-md-4 stack"><h4 class="t-eyebrow">Spectator</h4><p class="t-body-reduced muted">Use a separate spectator code for read-only division access. No account is required for that code-based viewing path.</p></div>
+  </div></div>
+</div></section>
+
+<section class="section theme-white" id="tools"><div class="container-text">
+  <div class="lockup"><p class="eyebrow muted">Technologies used</p><h2 class="t-headline">Built around Django.</h2></div>
+  <dl class="courtly-technology">{% for name, description in courtly_technologies %}<div><dt class="t-eyebrow">{{ name }}</dt><dd class="t-body muted">{{ description }}</dd></div>{% endfor %}</dl>
+</div></section>
+
+<section class="section theme-light" id="architecture"><div class="container-text">
+  <div class="lockup"><p class="eyebrow muted">System architecture</p><h2 class="t-headline">A request becomes a reliable record.</h2><p class="t-intro muted">Forms collect intent. Views check access. Services enforce the league rules. The ORM stores the result.</p></div>
+  <ol class="courtly-architecture" aria-label="Courtly request and persistence flow">{% for name, description in courtly_architecture %}<li><h3 class="t-eyebrow">{{ name }}</h3><p class="t-body-reduced muted">{{ description }}</p></li>{% endfor %}</ol>
+  <div class="courtly-engine stack"><h3 class="t-headline-reduced">A scheduler with its own boundary.</h3><p class="t-body muted">The application services call a pure Python scheduler for fixtures and slot allocation. That module does not import Django. Templates then present schedules, standings, forms, and validation messages back to the browser.</p></div>
+  <details class="courtly-disclosure"><summary class="t-eyebrow">Explore the data relationships</summary><dl class="courtly-data-model">{% for name, description in courtly_data_model %}<div><dt class="t-body">{{ name }}</dt><dd class="t-body-reduced muted">{{ description }}</dd></div>{% endfor %}</dl></details>
+  <p class="t-body-reduced muted courtly-separation">The Portfolio provides this case study and a launch link. Courtly runs as its own Django application with its own database and deployment.</p>
+</div></section>
+
+<section class="section theme-white" id="process"><div class="container-text">
+  <div class="lockup"><p class="eyebrow muted">Development process</p><h2 class="t-headline">Start with the operating rules.</h2><p class="t-intro muted">The original requirements and business-rules document guide the model, scheduling engine, operational pages, and tests.</p></div>
+  <ol class="courtly-process">{% for title, description in courtly_process %}<li class="stack"><h3 class="t-eyebrow">{{ title }}</h3><p class="t-body muted">{{ description }}</p></li>{% endfor %}</ol>
+  <div class="courtly-scope stack"><h3 class="t-headline-reduced">An explicit scope.</h3><p class="t-body muted">The implementation covers the documented league and tournament phases. AI-assisted setup, QR access, and additional reporting remain optional future work. The source tests cover match counts, court constraints, weekly history, permissions, score auditing, and playoff progression.</p></div>
+</div></section>
+
+<section class="section theme-light" id="code"><div class="container-text">
+  <div class="lockup"><p class="eyebrow muted">Key code snippets</p><h2 class="t-headline">The rules, in code.</h2><p class="t-intro muted">Each example starts with the business reason. Expand a snippet to inspect the exact original Python excerpt.</p></div>
+  <div class="courtly-snippets">{% for item in courtly_snippets %}<article class="courtly-code-card stack"><h3 class="t-eyebrow">{{ item.title }}</h3><p class="t-body muted">{{ item.explanation }}</p><details class="courtly-disclosure"><summary class="t-body-reduced">View Python excerpt</summary><p class="t-caption muted courtly-source">{{ item.file }} · lines {{ item.start_line }}–{{ item.end_line }}</p><pre class="courtly-code" tabindex="0" aria-label="{{ item.title }} Python excerpt"><code>{{ item.code }}</code></pre></details></article>{% endfor %}</div>
+</div></section>
+
+<section class="section theme-white"><div class="container-text">
+  <section id="role" class="detail-section"><p class="eyebrow muted">Project scope</p><h2 class="t-section">A full application to explain.</h2><p class="t-body muted">{{ project.role }}</p></section>
+  <section id="challenge" class="detail-section"><p class="eyebrow muted">Challenges &amp; lessons learned</p><h2 class="t-section">Correctness has boundaries.</h2><p class="t-body muted">{{ project.challenges }}</p><div class="courtly-tradeoffs">{% for title, description in courtly_tradeoffs %}<div class="stack"><h3 class="t-eyebrow">{{ title }}</h3><p class="t-body muted">{{ description }}</p></div>{% endfor %}</div></section>
+  <section id="learning" class="detail-section"><p class="eyebrow muted">Engineering takeaways</p><h2 class="t-headline-reduced">Keep the rules testable.</h2><p class="t-body muted">{{ project.lessons_learned }}</p></section>
+</div></section>
+
+<section class="section theme-light" id="visual"><div class="container">
+  <div class="section-header"><div class="stack"><p class="eyebrow muted">Screenshots</p><h2 class="t-section">See the workflow.</h2></div><p class="t-body-reduced muted">Original local demo captures · Select to enlarge.</p></div>
+  <div class="row">{% for item in courtly_screenshots %}<div class="col-12 col-md-6"><figure class="courtly-screenshot"><a class="courtly-image-link courtly-screen-preview" href="{% static item.file %}" target="_blank" rel="noopener noreferrer" data-courtly-image data-image-title="{{ item.title }}" data-image-alt="{{ item.alt }}" aria-label="Enlarge {{ item.title }} screenshot"><img src="{% static item.file %}" alt="{{ item.alt }}" loading="lazy"></a><figcaption class="stack"><h3 class="t-eyebrow">{{ item.title }}</h3><p class="t-body-reduced muted">{{ item.caption }}</p></figcaption></figure></div>{% endfor %}</div>
+</div></section>
+
+<section class="section theme-white" id="links"><div class="container-text lockup"><p class="eyebrow muted">Live project</p><h2 class="t-headline">Open Courtly.</h2><p class="t-intro muted">Use the separate live application for the hands-on walkthrough. Start with league setup, then show scheduling, the court timetable, score review, standings, and playoffs using an authorized demo account.</p><div class="cta-row courtly-bottom-launch"><a class="button" href="{{ courtly_live_url }}" target="_blank" rel="noopener noreferrer">Launch Live Demo<span class="visually-hidden"> (opens in a new tab)</span></a></div></div></section>
+
+<dialog class="courtly-lightbox" data-courtly-lightbox aria-labelledby="courtly-lightbox-title"><div class="courtly-lightbox-bar"><h2 class="t-body" id="courtly-lightbox-title" data-courtly-lightbox-title></h2><button class="courtly-close t-body-reduced" type="button" data-courtly-lightbox-close autofocus>Close<span class="visually-hidden"> enlarged screenshot</span></button></div><img data-courtly-lightbox-image alt=""></dialog>
+<script src="{% static 'js/courtly-gallery.js' %}" defer></script>

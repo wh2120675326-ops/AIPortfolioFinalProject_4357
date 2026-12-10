@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Skills{% endblock %}
+{% block content %}
+<section class="page-hero theme-white"><div class="container-text">
+  <p class="eyebrow muted">Skills</p><h1 class="t-hero">Skills, with context.</h1>
+  <p class="t-intro muted">Skills developed through coursework, internships, and project work, with examples of how I've applied them.</p>
+</div></section>
+<section class="section theme-light"><div class="container-text">
+  {% for category, skills in skill_groups %}
+  <section class="skill-group" aria-labelledby="skill-group-{{ forloop.counter }}">
+    <h2 class="t-section" id="skill-group-{{ forloop.counter }}">{{ category }}</h2>
+    <div class="row">
+      {% for skill in skills %}<div class="col-12 col-md-6"><article class="skill-card h-100" data-reveal>
+        {% if skill.is_placeholder %}<p class="placeholder-note">PLACEHOLDER · Awaiting real skill details</p>{% endif %}
+        <h3 class="t-eyebrow">{{ skill.name }}</h3><div class="t-body muted prose">{{ skill.description|linebreaks }}</div>
+      </article></div>{% endfor %}
+    </div>
+  </section>
+  {% empty %}
+    <div class="empty-state skill-empty"><p class="eyebrow muted">Placeholder content</p><h2 class="t-headline-reduced">Your skills belong here.</h2><p class="t-body muted">[PLACEHOLDER: Add your actual skills, categories, and examples of how you used them.]</p><p class="t-body-reduced muted">No skills or proficiency levels have been assumed.</p></div>
+  {% endfor %}
+</div></section>
+<section class="section theme-white"><div class="container-text stack"><p class="eyebrow muted">See the application</p><h2 class="t-section">Put the tools in context.</h2><a class="link-more t-body" href="{% url 'portfolio:projects' %}">Explore the projects</a></div></section>
+{% endblock %}

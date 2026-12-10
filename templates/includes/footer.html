@@ -1,0 +1,12 @@
+<footer class="footer site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <a class="site-brand" href="{% url 'portfolio:home' %}">AI Portfolio.</a>
+      <p class="t-body-reduced">Projects. Process. Perspective.</p>
+    </div>
+    <div class="footer-bottom">
+      <p class="t-caption">© {% now 'Y' %} {% if profile %}{{ profile.display_name }}{% else %}[Your name]{% endif %}. A course portfolio.</p>
+      <div class="footer-links t-caption"><a href="{% url 'portfolio:projects' %}">Explore projects</a><a href="{% url 'portfolio:contact' %}">Contact</a>{% if admin_enabled %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}</div>
+    </div>
+  </div>
+</footer>

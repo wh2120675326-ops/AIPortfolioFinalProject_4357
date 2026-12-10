@@ -1,0 +1,16 @@
+# Read-only course portfolio: seed SQLite during build, no persistent disk.
+services:
+  - type: web
+    name: ai-portfolio
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: bash start.sh
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.17
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true

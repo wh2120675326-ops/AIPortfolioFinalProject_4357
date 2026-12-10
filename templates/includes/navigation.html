@@ -1,0 +1,24 @@
+<header class="site-header">
+  <nav class="container nav-inner" aria-label="Main navigation">
+    <a class="site-brand" href="{% url 'portfolio:home' %}">AI Portfolio<span class="brand-dot" aria-hidden="true">.</span></a>
+    <ul class="desktop-links t-body-reduced">
+      <li><a href="{% url 'portfolio:home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a></li>
+      <li><a href="{% url 'portfolio:projects' %}" {% if request.resolver_match.url_name == 'projects' or request.resolver_match.url_name == 'project_detail' %}aria-current="page"{% endif %}>Projects</a></li>
+      <li><a href="{% url 'portfolio:about' %}" {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %}>About</a></li>
+      <li><a href="{% url 'portfolio:skills' %}" {% if request.resolver_match.url_name == 'skills' %}aria-current="page"{% endif %}>Skills</a></li>
+      <li><a href="{% url 'portfolio:resume' %}" {% if request.resolver_match.url_name == 'resume' %}aria-current="page"{% endif %}>Resume</a></li>
+      <li><a href="{% url 'portfolio:contact' %}" {% if request.resolver_match.url_name == 'contact' %}aria-current="page"{% endif %}>Contact</a></li>
+    </ul>
+    <details class="mobile-menu">
+      <summary class="t-body-reduced">Menu<span class="menu-indicator" aria-hidden="true"></span></summary>
+      <ul class="mobile-links t-body">
+        <li><a href="{% url 'portfolio:home' %}">Home</a></li>
+        <li><a href="{% url 'portfolio:projects' %}">Projects</a></li>
+        <li><a href="{% url 'portfolio:about' %}">About</a></li>
+        <li><a href="{% url 'portfolio:skills' %}">Skills</a></li>
+        <li><a href="{% url 'portfolio:resume' %}">Resume</a></li>
+        <li><a href="{% url 'portfolio:contact' %}">Contact</a></li>
+      </ul>
+    </details>
+  </nav>
+</header>

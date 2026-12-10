@@ -1,0 +1,80 @@
+{% load static %}
+<section class="section theme-light" id="original-analysis" aria-labelledby="ml-original-title">
+  <div class="container-text stack">
+    <p class="eyebrow muted">Original course project</p>
+    <h2 class="t-section" id="ml-original-title">Predict a game’s rating from its content.</h2>
+    <p class="t-body muted">The original Python project uses a K-nearest neighbors classifier to predict four game-rating categories. Its training data, test data, label mapping, script, and exported results are preserved unchanged. The web demo below uses the same algorithm and feature order.</p>
+    {% if ml_error %}<p class="ml-error t-body" role="alert">{{ ml_error }}</p>{% else %}
+    <div class="ml-stats" aria-label="Original dataset and exported results">
+      <div><strong>{{ ml_report.train_count }}</strong><span>Training rows</span></div>
+      <div><strong>{{ ml_report.test_count }}</strong><span>Test rows</span></div>
+      <div><strong>{{ ml_report.feature_count }}</strong><span>Binary features</span></div>
+      <div><strong>{{ ml_report.accuracy_percent|floatformat:2 }}%</strong><span>Original exported accuracy</span></div>
+    </div>
+    <p class="t-body-reduced muted">Original exported predictions: {{ ml_report.correct }} correct and {{ ml_report.incorrect }} incorrect out of {{ ml_report.test_count }}. This figure is calculated from the preserved prediction workbook and original test labels; it is not a confidence score for a new game.</p>
+    <div class="ml-actions"><a class="button" href="#ml-demo">Try the Prediction Demo</a><a class="button ml-secondary" href="{% url 'portfolio:ml_original_predictions' %}">Download Original Predictions</a></div>
+    {% endif %}
+  </div>
+</section>
+{% if not ml_error %}
+<section class="section theme-white" id="ml-demo" aria-labelledby="ml-demo-title">
+  <div class="container-text stack" data-ml-demo data-predict-url="{% url 'portfolio:ml_predict' %}" data-sample-url="{% url 'portfolio:ml_sample' %}">
+    <p class="eyebrow muted">Interactive model prediction</p>
+    <h2 class="t-section" id="ml-demo-title">Try the original KNN approach.</h2>
+    <p class="t-body muted">Start by loading a real test example. Its original inputs, including the console code, are filled automatically. You can then adjust the content descriptors. The server runs a real scikit-learn model with k = {{ ml_k }}.</p>
+    <div class="ml-example-controls">
+      <div class="stack"><label for="ml-example" class="t-eyebrow">Original test example</label><select id="ml-example" data-sample-select><option value="">Choose one of {{ ml_report.test_count }} test rows</option>{% for item in ml_samples %}<option value="{{ item.index }}">{{ item.index|add:1 }}. {{ item.title }}</option>{% endfor %}</select></div>
+      <button type="button" class="button ml-secondary" data-load-sample>Load Test Example</button>
+    </div>
+    <p class="t-body-reduced muted" data-example-note>No test example loaded. A game title is a label only; it is not a model feature.</p>
+    <form class="stack ml-form" data-ml-form novalidate>
+      {% csrf_token %}
+      <p class="t-body-reduced muted" data-console-status role="status" aria-live="polite">Load a test example to fill the console code automatically. Manual codes are available in Advanced inputs.</p>
+      <fieldset class="ml-descriptors"><legend class="t-eyebrow">Content descriptors</legend><p class="t-body-reduced muted">Checked = 1; unchecked = 0. All 31 descriptors are included. The original field names and order are retained; no new feature rules or preprocessing are added.</p>
+        <div class="ml-feature-grid">{% for feature in ml_features %}{% if feature.key != 'console' %}<label class="ml-feature" for="ml-{{ feature.key }}"><input type="checkbox" id="ml-{{ feature.key }}" name="{{ feature.key }}" data-feature="{{ feature.key }}"><span>{{ feature.label }}</span></label>{% endif %}{% endfor %}</div>
+      </fieldset>
+      <details class="ml-advanced" data-ml-advanced>
+        <summary class="t-body">Advanced inputs · original console code</summary>
+        <fieldset class="ml-console stack"><legend class="t-eyebrow">Console (raw code)</legend>
+          <label for="ml-console" class="t-body-reduced">Original dataset value</label>
+          <select id="ml-console" name="console" data-feature="console" aria-describedby="ml-console-help" required><option value="">Not set — load a test example</option><option value="0">0 — raw code</option><option value="1">1 — raw code</option></select>
+          <p class="t-caption muted" id="ml-console-help">The platform meanings of 0 and 1 have not been verified. Loading a test example preserves its original code; change it here only to explore the raw model inputs.</p>
+        </fieldset>
+      </details>
+      <div class="ml-actions"><button type="submit" class="button" data-ml-predict>Predict Rating</button><button type="button" class="button ml-secondary" data-ml-reset>Reset Inputs</button></div>
+    </form>
+    <p class="t-body-reduced ml-status" data-ml-status role="status" aria-live="polite"></p>
+    <p class="t-body-reduced ml-error" data-ml-error role="alert" hidden></p>
+    <div class="ml-result stack" data-ml-result role="status" aria-live="polite" hidden></div>
+    <details class="ml-runtime" data-ml-runtime hidden><summary class="t-body">Demo model reproduction check</summary><p class="t-body-reduced muted" data-runtime-report></p></details>
+    <p class="t-caption muted">This is a course-model prediction, not an official game rating. No external API or API key is used. The original exported results above remain unchanged by demo predictions.</p>
+    <noscript><p class="t-body">Enable JavaScript to load test examples and run predictions.</p></noscript>
+  </div>
+</section>
+{% endif %}
+<section class="section detail-body theme-light"><div class="container-text stack">
+  <section id="business-problem" class="detail-section"><p class="eyebrow muted">The context</p><h2 class="t-headline-reduced">A classification problem.</h2><p class="t-body">{{ project.business_problem }}</p></section>
+  <section id="tools" class="detail-section"><h2 class="t-headline-reduced">Tools used.</h2><ul class="tool-list t-body">{% for tool in project.tool_list %}<li>{{ tool }}</li>{% endfor %}</ul></section>
+  <section id="features" class="detail-section stack"><h2 class="t-headline-reduced">Original features, targets, and method.</h2>
+    <p class="t-body">The script removes title and Target from the feature matrix. The remaining 32 columns are used as provided: console plus 31 binary content descriptors. It fits KNeighborsClassifier(n_neighbors=10) on the training CSV and predicts the separate test CSV. No scaling, missing-value imputation, feature selection, or new train/test split is applied.</p>
+    {% if not ml_error %}
+    <div class="ml-table-wrap"><table class="ml-table t-body-reduced"><caption>Original target mapping and class distribution</caption><thead><tr><th scope="col">Target code</th><th scope="col">Source abbreviation</th><th scope="col">Rating</th><th scope="col">Training</th><th scope="col">Test</th></tr></thead><tbody>{% for category in ml_report.class_counts %}<tr><td>{{ category.code }}</td><td>{{ category.abbreviation }}</td><th scope="row">{{ category.name }}</th><td>{{ category.train }}</td><td>{{ category.test }}</td></tr>{% endfor %}</tbody></table></div>
+    <details class="ml-feature-list"><summary class="t-body">View all 32 original feature columns</summary><ul class="t-body-reduced">{% for feature in ml_features %}<li><code>{{ feature.key }}</code> — {{ feature.label }}</li>{% endfor %}</ul></details>
+    {% endif %}
+    <p class="t-body-reduced muted">The source column strong_janguage and target abbreviation ET are retained as supplied. A source comment mentions five neighbors, but the actual k value is 10; the demo follows the code.</p>
+  </section>
+  <section id="visual" class="detail-section stack"><p class="eyebrow muted">Original analysis output</p><h2 class="t-headline-reduced">The original confusion matrix.</h2>
+    <figure class="ml-original-figure"><a href="{% static 'images/projects/game-ratings-original-confusion-matrix.png' %}" target="_blank" rel="noopener noreferrer" aria-label="Enlarge the original KNN confusion matrix (opens in a new tab)"><img src="{% static 'images/projects/game-ratings-original-confusion-matrix.png' %}" width="1800" height="1400" alt="Original k=10 confusion matrix with 80.60% accuracy: rows are actual labels, columns are predicted labels." loading="lazy"></a><figcaption class="t-caption muted">Unmodified output supplied with MIS_4357_ML. Click to enlarge.</figcaption></figure>
+    {% if not ml_error %}
+    <div class="ml-table-wrap"><table class="ml-table t-body-reduced"><caption>Original saved predictions — actual rows, predicted columns</caption><thead><tr><th scope="col">Actual / Predicted</th><th scope="col">Everyone</th><th scope="col">Everyone 10+</th><th scope="col">Mature</th><th scope="col">Teen</th></tr></thead><tbody>{% for category in ml_report.class_counts %}{% for row in ml_report.confusion_matrix %}{% if forloop.counter == forloop.parentloop.counter %}<tr><th scope="row">{{ category.name }}</th>{% for count in row %}<td>{{ count }}</td>{% endfor %}</tr>{% endif %}{% endfor %}{% endfor %}</tbody></table></div>
+    <p class="t-body-reduced muted">For example, 56 of 90 Mature test rows are classified as Mature, while 30 are classified as Teen. Overall accuracy does not describe every class equally.</p>
+    {% endif %}
+  </section>
+  <section id="role" class="detail-section"><h2 class="t-headline-reduced">My contribution.</h2><p class="t-body">{{ project.role }}</p></section>
+  <section id="challenge" class="detail-section stack"><h2 class="t-headline-reduced">What the original evaluation can tell us.</h2><p class="t-body">{{ project.challenges }}</p>
+    {% if not ml_error %}<p class="t-body">The original split contains {{ ml_report.overlap_unique_rows }} distinct complete records shared between training and test data and {{ ml_report.duplicate_test_rows }} repeated test rows. This limits how independently the test result measures performance on new games. The original data has been preserved, without removing duplicates or changing the reported split.</p>{% endif %}
+  </section>
+  <section id="learning" class="detail-section"><h2 class="t-headline-reduced">Architecture takeaway.</h2><p class="t-body">{{ project.lessons_learned }}</p></section>
+  <section id="links" class="detail-section stack"><h2 class="t-headline-reduced">Inspect the preserved original.</h2><p class="t-body muted">The original script, all three CSV files, prediction workbook, and confusion matrix are preserved as received. The download includes a SHA-256 manifest. The web model reads this separate preserved copy; it never runs the original script’s file-writing or plotting steps.</p><div class="ml-actions"><a class="button" href="{% static 'downloads/mis-4357-ml-original.zip' %}" download>Download Original Project</a><a class="link-more t-body-reduced" href="{% url 'portfolio:ml_original_predictions' %}">Download original prediction workbook</a></div></section>
+</div></section>
+<script src="{% static 'js/ml-predict.js' %}" defer></script>

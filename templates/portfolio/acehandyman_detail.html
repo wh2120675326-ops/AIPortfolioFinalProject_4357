@@ -1,0 +1,55 @@
+{% load static %}
+<section class="section theme-light" id="service-request" aria-labelledby="service-request-title">
+  <div class="container-text stack">
+    <p class="eyebrow muted">Live workflow entry point</p>
+    <h2 class="t-section" id="service-request-title">Start with a service request.</h2>
+    <p class="t-body muted">Describe the repair in your own words and submit the original Google Form below. Responses go to its linked Google Sheet, where the existing n8n trigger checks for new rows every minute.</p>
+    <div class="ace-notice t-body-reduced"><strong>Live processing depends on n8n staying online.</strong> The workflow must be active, with working Google and OpenAI credentials and API credits. A successful form submission does not prove that processing or email delivery has completed. Current runtime availability has not been verified.</div>
+    <p class="t-body-reduced muted">Submitting this form sends the details you enter to the connected Google and AI automation services and may trigger email notifications. Use demonstration details and an email address you control. Appointment times are proposals only; this course demo does not confirm a service booking.</p>
+    <div><a class="button" href="https://docs.google.com/forms/d/e/1FAIpQLSfVLTGwnUQvgRiJ-tUCWL1t-PkHLHzTZdqCCGx40xnyLiE5zw/viewform?usp=dialog" target="_blank" rel="noopener noreferrer">Open Service Request Form<span class="visually-hidden"> (opens in a new tab)</span></a></div>
+    <iframe class="ace-form" title="AceHandyMan service request Google Form" src="https://docs.google.com/forms/d/e/1FAIpQLSfVLTGwnUQvgRiJ-tUCWL1t-PkHLHzTZdqCCGx40xnyLiE5zw/viewform?embedded=true&amp;hl=en" width="640" height="1849" frameborder="0" marginheight="0" marginwidth="0">Loading…</iframe>
+  </div>
+</section>
+<section class="section detail-body theme-white"><div class="container-text">
+  <div class="row">
+    <aside class="col-12 col-lg-3"><nav class="detail-index" aria-label="On this page">
+      <p class="eyebrow muted">Inside AceHandyMan</p>
+      <ul class="t-body-reduced">
+        <li><a href="#service-request">Service request form</a></li><li><a href="#business-problem">Business problem</a></li>
+        <li><a href="#architecture">Architecture &amp; agents</a></li><li><a href="#visual">Workflow screenshot</a></li>
+        <li><a href="#results">Demonstration evidence</a></li><li><a href="#links">Download workflow</a></li>
+      </ul>
+    </nav></aside>
+    <div class="col-12 col-lg-9 detail-sections">
+      <section id="business-problem" class="detail-section"><p class="eyebrow muted">The context</p><h2 class="t-headline-reduced">From request to response.</h2><p class="t-body">{{ project.business_problem }}</p></section>
+      <section id="architecture" class="detail-section stack"><p class="eyebrow muted">Technical architecture</p><h2 class="t-headline-reduced">Four agents, explicit handoffs.</h2>
+        <p class="t-body muted">The supplied export contains 26 nodes. Each agent has a gpt-4o-mini model and a Structured Output Parser. n8n coordinates a sequential pipeline with two decision points.</p>
+        <ol class="ace-pipeline t-body">
+          <li><strong>Collect &amp; normalize.</strong> Google Form → Customer_Requests in Google Sheets → Google Sheets Trigger (rowAdded, every minute). A Code node normalizes spreadsheet dates and time values before intake.</li>
+          <li><strong>Intake Agent.</strong> Reads the natural-language issue, preserves customer details and the submission timestamp, and uses Service_Prices to identify an active service. An unclear match sets needs_clarification and routes to a manual-review Gmail notification instead of pricing.</li>
+          <li><strong>Pricing Agent.</strong> Uses three Sheets tools: Service_Prices for the base price, Travel_Fees for ZIP-based fees (with a DEFAULT fallback), and Urgency_Fees for urgency charges. A separate Code node converts the returned fees to numbers and adds them, restoring customer details from the intake branch.</li>
+          <li><strong>Check urgency &amp; propose slots.</strong> JavaScript compares the requested time with the submission timestamp: High within 24 hours, Medium within 48 hours, and Low between 72 and 96 hours. The Scheduling Agent is instructed to preserve that conflict decision and propose exactly three appointment options.</li>
+          <li><strong>Restore context &amp; route.</strong> Add Customer Info merges quote and customer fields back into the scheduling output. A second IF sends scheduling conflicts to a manual-review Gmail branch; only the no-conflict branch continues to Communications.</li>
+          <li><strong>Communications Agent.</strong> Produces a recipient, subject, and email body containing the interpreted service, itemized quote, and three proposed slots. Gmail sends the generated message. The prompt explicitly prohibits claiming a confirmed booking.</li>
+        </ol>
+        <p class="ace-formula t-body"><strong>Total quote = base service price + travel fee + urgency fee</strong></p>
+        <p class="t-body-reduced muted">These descriptions reflect the exported configuration and prompts. They do not establish successful execution, correct model output, or current spreadsheet values. No calendar availability lookup or booking write appears in the export.</p>
+      </section>
+      <section id="tools" class="detail-section"><h2 class="t-headline-reduced">Tools used.</h2><ul class="tool-list t-body">{% for tool in project.tool_list %}<li>{{ tool }}</li>{% endfor %}</ul></section>
+      <section id="features" class="detail-section"><h2 class="t-headline-reduced">Key features.</h2><ul class="feature-list t-body">{% for feature in project.feature_list %}<li>{{ feature }}</li>{% endfor %}</ul></section>
+      <section id="visual" class="detail-section stack"><p class="eyebrow muted">Workflow evidence</p><h2 class="t-headline-reduced">Explore the complete workflow.</h2>
+        <p class="t-body-reduced muted">Select the screenshot to open the full-resolution image in a new tab. Use your browser’s image zoom to inspect individual nodes.</p>
+        <figure class="ace-workflow-figure"><a href="{% static project.image %}" target="_blank" rel="noopener noreferrer" aria-label="Enlarge the complete AceHandyMan workflow screenshot (opens in a new tab)"><img src="{% static project.image %}" alt="{{ project.image_alt }}" width="2440" height="584" loading="lazy"></a><figcaption class="t-caption muted">Original workflow overview supplied by the project author. Click to enlarge.</figcaption></figure>
+      </section>
+      {% include 'portfolio/acehandyman_results.html' %}
+      <section id="role" class="detail-section"><h2 class="t-headline-reduced">My contribution.</h2><p class="t-body">{{ project.role }}</p></section>
+      <section id="challenge" class="detail-section"><h2 class="t-headline-reduced">Implementation limits to review.</h2><p class="t-body">{{ project.challenges }}</p><p class="t-body muted">The total calculation does not explicitly reject nonnumeric fees, and proposed slots have no subsequent deterministic validation. These observations are documented here without changing the original workflow.</p></section>
+      <section id="learning" class="detail-section"><h2 class="t-headline-reduced">Architecture takeaway.</h2><p class="t-body">{{ project.lessons_learned }}</p></section>
+      <section id="links" class="detail-section stack"><p class="eyebrow muted">Review the implementation</p><h2 class="t-headline-reduced">Download the sanitized workflow.</h2>
+        <p class="t-body muted">This inactive reference copy preserves all 26 nodes and their connections. Credential references, private email addresses, spreadsheet identifiers and links, instance metadata, webhook identifiers, and personal sample fields have been removed or replaced. The original workflow has not been modified.</p>
+        <p class="t-body-reduced muted">The download is not a ready-to-run service. Importing it requires your own credentials, spreadsheet and tab configuration, and review-recipient address. Parser examples show data structure, not actual execution results.</p>
+        <div><a class="button" href="{% url 'portfolio:acehandyman_download' %}" download="acehandyman-sanitized.json">Download Workflow JSON</a></div>
+      </section>
+    </div>
+  </div>
+</div></section>

@@ -1,0 +1,22 @@
+{% load static %}
+<article class="project-card h-100" data-reveal>
+  <a class="project-visual" href="{{ project.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% if project.image %}
+      <img class="media" src="{% static project.image %}" alt="" width="960" height="600" loading="lazy">
+    {% else %}
+      <div class="visual-placeholder media">
+        <span class="visual-index" aria-hidden="true">{{ project.sort_order|stringformat:'02d' }}</span>
+        <span class="visual-caption t-caption">VISUAL PLACEHOLDER<span>Project screenshot to be added</span></span>
+      </div>
+    {% endif %}
+  </a>
+  <div class="project-card-body">
+    <p class="eyebrow muted">{{ project.category }}</p>
+    <h3 class="t-eyebrow"><a href="{{ project.get_absolute_url }}">{{ project.title }}</a></h3>
+    <p class="t-body-reduced muted project-summary">{{ project.summary }}</p>
+    <div class="project-card-bottom">
+      <a class="link-more t-body-reduced" href="{{ project.get_absolute_url }}">View project<span class="visually-hidden">: {{ project.title }}</span></a>
+      {% if project.is_placeholder %}<span class="placeholder-note">Placeholder content</span>{% endif %}
+    </div>
+  </div>
+</article>

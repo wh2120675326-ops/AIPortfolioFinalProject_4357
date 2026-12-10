@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Page not found{% endblock %}
+{% block content %}<section class="section theme-white"><div class="container-text stack"><p class="eyebrow muted">404 / Page not found</p><h1 class="t-hero">A missing page.</h1><p class="t-intro muted">The page or file you requested is unavailable.</p><a class="link-more t-body" href="{% url 'portfolio:projects' %}">Return to projects</a></div></section>{% endblock %}

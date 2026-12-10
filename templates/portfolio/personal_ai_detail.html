@@ -1,0 +1,41 @@
+{% load static %}
+<nav class="personal-ai-project-nav theme-white" aria-label="Assistant case study sections"><div class="container-text t-body-reduced">
+  <a href="#overview">Overview</a><a href="#features">Features</a><a href="#tools">Technology</a><a href="#architecture">How it works</a><a href="#live-demo">Live Demo</a>
+</div></nav>
+
+<section class="section theme-light" id="overview"><div class="container-text lockup">
+  <p class="eyebrow muted">Project overview</p><h2 class="t-headline">Meet the work. Ask a question.</h2>
+  <p class="t-intro muted">A portfolio introduces the projects. A conversation helps visitors find the details that matter to them. Hui's assistant brings a curated personal knowledge base into a short, bilingual exchange.</p>
+  <a class="link-more t-body" href="#live-demo">Try the live assistant</a>
+</div></section>
+
+<section class="section detail-body theme-white"><div class="container-text stack">
+  <section id="business-problem" class="detail-section"><p class="eyebrow muted">The context</p><h2 class="t-headline-reduced">Find the relevant detail.</h2><p class="t-body">{{ project.business_problem }}</p></section>
+  <section id="features" class="detail-section"><p class="eyebrow muted">Key features</p><h2 class="t-headline-reduced">One assistant. Two ways in.</h2><ul class="feature-list t-body">{% for item in project.feature_list %}<li>{{ item }}</li>{% endfor %}</ul></section>
+  <section id="tools" class="detail-section"><p class="eyebrow muted">Technology stack</p><h2 class="t-headline-reduced">Retrieval meets conversation.</h2><ul class="tool-list t-body">{% for item in project.tool_list %}<li>{{ item }}</li>{% endfor %}</ul><p class="t-body-reduced muted">The backend preserves the Playground-tested gpt-4.1-2025-04-14 model and System Prompt. File Search uses the existing Vector Store; the website does not upload or duplicate the knowledge base.</p></section>
+  <section id="architecture" class="detail-section"><p class="eyebrow muted">How it works</p><h2 class="t-headline-reduced">From question to source.</h2>
+    <ol class="personal-ai-architecture t-body-reduced" aria-label="Request flow">
+      <li>01 / Ask<span>The widget or project demo sends a question to the same Django endpoint.</span></li>
+      <li>02 / Check<span>Django identifies the visitor, checks request limits, and adds bounded conversation history.</span></li>
+      <li>03 / Retrieve<span>OpenAI File Search can retrieve relevant passages from the personal Vector Store.</span></li>
+      <li>04 / Respond<span>The model streams its answer back. Both interfaces read the same server conversation.</span></li>
+    </ol>
+    <p class="t-body">This is Retrieval-Augmented Generation, or RAG: relevant documents provide context for the answer instead of training a new model. The System Prompt asks for short answers in the visitor's language and an honest acknowledgment when information is unavailable.</p>
+  </section>
+</div></section>
+
+<section class="section theme-light" id="live-demo"><div class="container-text">
+  <div class="lockup personal-ai-demo-heading"><p class="eyebrow muted">Live Demo</p><h2 class="t-headline">Start a conversation.</h2><p class="t-intro muted">Ask a question, then follow up. This is the same conversation available from the chat bubble elsewhere on the site.</p></div>
+  {% include 'includes/personal_ai_chat.html' with chat_mode='embedded' %}
+  <p class="t-caption muted" style="margin-top: 20px">Responses are generated live. Availability depends on API access and usage limits. New Chat clears the active website conversation.</p>
+</div></section>
+
+<section class="section detail-body theme-white"><div class="container-text stack">
+  <section id="role" class="detail-section"><p class="eyebrow muted">My contribution</p><h2 class="t-headline-reduced">Configuration to conversation.</h2><p class="t-body">{{ project.role }}</p></section>
+  <section id="challenge" class="detail-section"><p class="eyebrow muted">Challenges</p><h2 class="t-headline-reduced">Keep the experience bounded.</h2><p class="t-body">{{ project.challenges }}</p></section>
+  <section id="learning" class="detail-section"><p class="eyebrow muted">What I learned</p><h2 class="t-headline-reduced">Separate content from delivery.</h2><p class="t-body">{{ project.lessons_learned }}</p></section>
+  <section id="visual" class="detail-section"><p class="eyebrow muted">The interface</p><h2 class="t-headline-reduced">A closer look.</h2>
+    {% if project.image %}<figure class="personal-ai-figure"><img src="{% static project.image %}" alt="{{ project.image_alt }}" width="980" height="681" loading="lazy"><figcaption class="t-caption muted">Local capture of the implemented interface. Use the Live Demo above for an interactive conversation.</figcaption></figure>{% else %}<p class="t-body">The working interface is embedded above. The architecture diagram shows how the two entry points connect to one backend.</p>{% endif %}
+  </section>
+  <section id="links" class="detail-section"><h2 class="t-headline-reduced">Continue the conversation.</h2><a href="#live-demo" class="link-more t-body">Open the Live Demo</a><p class="t-body-reduced muted">API credentials stay on the server. Original knowledge-base files are retained locally for future updates.</p></section>
+</div></section>

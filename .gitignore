@@ -1,0 +1,29 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqlite3-*
+.env
+.env.*
+!.env.example
+media/
+staticfiles/
+.DS_Store
+artifacts/
+.local-secret-key
+node_modules/
+
+
+# Original project is retained locally; deploy the reviewed runtime copy instead.
+Langchain_Job_Search/
+MIS_4357_ML/
+PickleBall League/
+credentials/
+portfolio_chatbot/
+**/oauth-client*.json
+**/oauth-token*.json
+**/client_secret*.json
+**/service-account*.json
+
+# Private owner-controlled Job Search Excel store (never serve as static content).
+runtime_data/

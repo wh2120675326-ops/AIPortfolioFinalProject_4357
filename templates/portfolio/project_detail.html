@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block description %}{{ project.summary }}{% endblock %}
+{% block content %}
+<section class="page-hero detail-hero theme-white"><div class="container-text">
+  <nav aria-label="Breadcrumb" class="breadcrumb-line t-body-reduced"><a href="{% url 'portfolio:projects' %}">Projects</a><span aria-hidden="true">/</span><span>{{ project.category }}</span></nav>
+  <p class="eyebrow muted detail-kicker">01 / Project title{% if project.is_placeholder %} · Placeholder content{% endif %}</p>
+  <h1 class="t-hero">{{ project.title }}</h1>
+  <p class="eyebrow muted summary-label">02 / One-sentence summary</p>
+  <p class="t-intro muted">{{ project.summary }}</p>
+  {% if project.description %}<div class="t-body muted prose detail-description">{{ project.description|linebreaks }}</div>{% endif %}
+</div></section>
+{% if project.slug == 'langchain-agent' %}
+{% include 'portfolio/job_search_detail.html' %}
+{% elif project.slug == 'machine-learning' %}
+{% include 'portfolio/ml_detail.html' %}
+{% elif project.slug == 'n8n-agent-workflow' %}
+{% include 'portfolio/acehandyman_detail.html' %}
+{% elif project.slug == 'google-ai-studio-media' %}
+{% include 'portfolio/aistudio_detail.html' %}
+{% elif project.slug == 'pickleball-league' %}
+{% include 'portfolio/courtly_detail.html' %}
+{% elif project.slug == 'personal-ai-chatbot' %}
+{% include 'portfolio/personal_ai_detail.html' %}
+{% else %}
+<section class="section detail-body theme-light"><div class="container-text">
+  <div class="row">
+    <aside class="col-12 col-lg-3"><nav class="detail-index" aria-label="On this page">
+      <p class="eyebrow muted">Inside the project</p>
+      <ul class="t-body-reduced">
+        <li><a href="#business-problem">Business problem</a></li><li><a href="#tools">Tools used</a></li>
+        <li><a href="#features">Key features</a></li><li><a href="#role">My contribution</a></li>
+        <li><a href="#challenge">Biggest challenge</a></li><li><a href="#learning">What I learned</a></li>
+        <li><a href="#visual">Screenshot or visual</a></li><li><a href="#links">GitHub or demo</a></li>
+      </ul>
+    </nav></aside>
+    <div class="col-12 col-lg-9 detail-sections">
+      <section id="business-problem" class="detail-section"><p class="eyebrow muted">03 / The context</p><h2 class="t-headline-reduced">Business problem.</h2><div class="t-body prose">{{ project.business_problem|linebreaks }}</div></section>
+      <section id="tools" class="detail-section"><p class="eyebrow muted">04 / The toolkit</p><h2 class="t-headline-reduced">Tools used.</h2><ul class="tool-list t-body">{% for tool in project.tool_list %}<li>{{ tool }}</li>{% empty %}<li>[PLACEHOLDER: Add the tools you used.]</li>{% endfor %}</ul></section>
+      <section id="features" class="detail-section"><p class="eyebrow muted">05 / The functionality</p><h2 class="t-headline-reduced">Key features.</h2><ul class="feature-list t-body">{% for feature in project.feature_list %}<li>{{ feature }}</li>{% empty %}<li>[PLACEHOLDER: Add verified features.]</li>{% endfor %}</ul></section>
+      <section id="role" class="detail-section"><p class="eyebrow muted">06 / My role</p><h2 class="t-headline-reduced">Your role / contribution.</h2><div class="t-body prose">{{ project.role|linebreaks }}</div></section>
+      <section id="challenge" class="detail-section"><p class="eyebrow muted">07 / The obstacle</p><h2 class="t-headline-reduced">Biggest challenge.</h2><div class="t-body prose">{{ project.challenges|linebreaks }}</div></section>
+      <section id="learning" class="detail-section"><p class="eyebrow muted">08 / The reflection</p><h2 class="t-headline-reduced">What you learned.</h2><div class="t-body prose">{{ project.lessons_learned|linebreaks }}</div></section>
+      <section id="visual" class="detail-section"><p class="eyebrow muted">09 / The evidence</p><h2 class="t-headline-reduced">Screenshot or visual.</h2>
+        <figure class="detail-figure">{% if project.image %}<img src="{% static project.image %}" alt="{{ project.image_alt|default:project.title }}" width="1200" height="750" loading="lazy"><figcaption class="t-caption muted">{{ project.image_alt|default:project.title }}</figcaption>{% else %}<div class="detail-visual-placeholder"><span class="visual-index" aria-hidden="true">{{ project.sort_order|stringformat:'02d' }}</span><p class="t-eyebrow">Screenshot to be added.</p><p class="t-body-reduced muted">[PLACEHOLDER: Add a real project screenshot or visual under static/.]</p></div>{% endif %}</figure>
+      </section>
+      <section id="links" class="detail-section"><p class="eyebrow muted">10 / Explore further</p><h2 class="t-headline-reduced">GitHub or demo link.</h2>
+        {% if project.links %}<ul class="project-link-list t-body">{% for link in project.links %}<li><a class="link-more" href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }}<span class="visually-hidden"> (opens in a new tab)</span></a></li>{% endfor %}</ul>{% else %}<p class="t-body muted">[PLACEHOLDER: Add a GitHub or demo link if available.]</p>{% endif %}
+      </section>
+    </div>
+  </div>
+</div></section>
+{% endif %}
+<nav class="project-pagination theme-white" aria-label="More projects"><div class="container-text">
+  <div>{% if previous_project %}<p class="eyebrow muted">Previous project</p><a class="t-eyebrow" href="{{ previous_project.get_absolute_url }}">{{ previous_project.title }}</a>{% else %}<a class="link-more t-body" href="{% url 'portfolio:projects' %}">All projects</a>{% endif %}</div>
+  <div>{% if next_project %}<p class="eyebrow muted">Next project</p><a class="t-eyebrow" href="{{ next_project.get_absolute_url }}">{{ next_project.title }}</a>{% else %}<a class="link-more t-body" href="{% url 'portfolio:projects' %}">All projects</a>{% endif %}</div>
+</div></nav>
+{% endblock %}

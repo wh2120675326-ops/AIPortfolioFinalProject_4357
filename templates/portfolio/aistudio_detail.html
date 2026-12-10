@@ -1,0 +1,107 @@
+{% load static %}
+<nav class="aistudio-section-nav theme-white" aria-label="Media project sections">
+  <div class="container aistudio-jump-links t-body-reduced">
+    <a href="#business-problem">Project brief</a><a href="#visual">Trailer</a><a href="#posters">Posters</a><a href="#characters">Characters</a><a href="#prompt-engineering">Prompt engineering</a><a href="#role">My contribution</a><a href="#links">Original materials</a>
+  </div>
+</nav>
+
+<section class="section theme-light" id="business-problem">
+  <div class="container-text">
+    <div class="lockup stack">
+      <p class="eyebrow muted">Google AI Studio Media Project / Team Alpha</p>
+      <h2 class="t-headline">Four students. Five signals.</h2>
+      <p class="t-intro muted">Four college students join an overnight AI experiment beneath Waco's ALICO building. When five consciousness signals appear, they must escape a hostile facility while questioning whether one of them has been copied.</p>
+    </div>
+    <dl class="aistudio-brief-grid">
+      <div><dt class="eyebrow muted">Genre</dt><dd class="t-body">Action / Sci-Fi / Horror</dd></div>
+      <div><dt class="eyebrow muted">Setting</dt><dd class="t-body">A near-future facility beneath the ALICO building, Waco, Texas.</dd></div>
+      <div><dt class="eyebrow muted">Audience</dt><dd class="t-body">Older teens and adults drawn to sci-fi thrillers, psychological horror, and AI mysteries.</dd></div>
+      <div><dt class="eyebrow muted">Visual direction</dt><dd class="t-body">Cold blue light, red warning signals, industrial spaces, and unsettling reflections.</dd></div>
+    </dl>
+    <div class="aistudio-business stack"><h3 class="t-headline-reduced">A concept people can see.</h3><p class="t-body muted">{{ project.business_problem }}</p></div>
+  </div>
+</section>
+
+<section class="section theme-dark" id="visual">
+  <div class="container">
+    <div class="section-header"><div class="stack"><p class="eyebrow muted">The finished film concept</p><h2 class="t-section">Watch the trailer.</h2></div><span class="t-body-reduced muted">50.6 seconds · Original picture and sound</span></div>
+    <video class="aistudio-video" controls playsinline preload="metadata" poster="{% static 'images/projects/aistudio/trailer-poster.jpg' %}" aria-label="The Fifth Signal full trailer" aria-describedby="aistudio-video-caption">
+      <source src="{% static 'videos/aistudio/the-fifth-signal.mp4' %}" type="video/mp4">
+      Your browser does not support this video. Use the MP4 download link below.
+    </video>
+    <div class="aistudio-video-caption"><p class="t-body-reduced muted" id="aistudio-video-caption">The complete team trailer, presented with its existing soundtrack. Press play to begin.</p><a class="link-more t-body-reduced" href="{% static 'videos/aistudio/the-fifth-signal.mp4' %}" download>Download trailer (MP4)</a></div>
+  </div>
+</section>
+
+<section class="section theme-light" id="posters">
+  <div class="container">
+    <div class="section-header"><div class="stack"><p class="eyebrow muted">Poster campaign</p><h2 class="t-section">One story. Three perspectives.</h2></div><p class="t-body-reduced muted">Select any image to enlarge.</p></div>
+    <div class="row">
+      {% for item in studio_posters %}<div class="col-12 col-md-4"><figure class="aistudio-artwork">
+        <a class="aistudio-image-link" href="{% static item.file %}" target="_blank" rel="noopener noreferrer" data-aistudio-image data-image-title="{{ item.title }}" data-image-alt="{{ item.alt }}" aria-label="Enlarge {{ item.title }}"><img src="{% static item.file %}" alt="{{ item.alt }}" width="1024" height="1536" loading="lazy"></a>
+        <figcaption class="stack"><h3 class="t-eyebrow">{{ item.title }}</h3><p class="t-body-reduced muted">{{ item.caption }}</p></figcaption>
+      </figure></div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section theme-white" id="characters">
+  <div class="container">
+    <div class="section-header"><div class="stack"><p class="eyebrow muted">Character visuals</p><h2 class="t-section">Meet the characters.</h2></div></div>
+    <div class="row">
+      {% for item in studio_characters %}<div class="col-12 col-sm-6 col-lg-3"><figure class="aistudio-artwork">
+        <a class="aistudio-image-link" href="{% static item.file %}" target="_blank" rel="noopener noreferrer" data-aistudio-image data-image-title="{{ item.title }} — {{ item.role }}" data-image-alt="{{ item.alt }}" aria-label="Enlarge {{ item.title }} character visual"><img src="{% static item.file %}" alt="{{ item.alt }}" width="1024" height="1536" loading="lazy"></a>
+        <figcaption class="stack"><p class="eyebrow muted">{{ item.role }}</p><h3 class="t-eyebrow">{{ item.title }}</h3><p class="t-body-reduced muted">{{ item.description }}</p></figcaption>
+      </figure></div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section theme-light" id="prompt-engineering">
+  <div class="container">
+    <div class="container-text aistudio-inset lockup"><p class="eyebrow muted">Documented prompt evolution</p><h2 class="t-headline">A clearer prompt. A stronger composition.</h2><p class="t-intro muted">The original poster review called out oversized characters, a background that lacked importance, and a need for a more photographic look. The revision made those priorities explicit.</p></div>
+    <div class="row aistudio-comparison">
+      <div class="col-12 col-md-6"><figure class="aistudio-artwork aistudio-comparison-card">
+        <div class="aistudio-comparison-image"><a class="aistudio-image-link" href="{% static 'images/projects/aistudio/poster-before.png' %}" target="_blank" rel="noopener noreferrer" data-aistudio-image data-image-title="Original poster result" data-image-alt="The original landscape poster, with four large portraits in front of the ALICO building." aria-label="Enlarge original poster result"><img src="{% static 'images/projects/aistudio/poster-before.png' %}" alt="The original landscape poster, with four large portraits in front of the ALICO building." width="1536" height="1024" loading="lazy"></a></div>
+        <figcaption class="stack"><p class="eyebrow muted">Before</p><h3 class="t-eyebrow">Characters dominate the frame.</h3><p class="t-body-reduced muted">The documented feedback asks for a stronger sense of the setting and its scale.</p></figcaption>
+      </figure></div>
+      <div class="col-12 col-md-6"><figure class="aistudio-artwork aistudio-comparison-card">
+        <div class="aistudio-comparison-image"><a class="aistudio-image-link" href="{% static 'images/projects/aistudio/hero-poster.png' %}" target="_blank" rel="noopener noreferrer" data-aistudio-image data-image-title="Revised poster result" data-image-alt="The revised vertical poster, with smaller characters below a much more prominent ALICO building." aria-label="Enlarge revised poster result"><img src="{% static 'images/projects/aistudio/hero-poster.png' %}" alt="The revised vertical poster, with smaller characters below a much more prominent ALICO building." width="1024" height="1536" loading="lazy"></a></div>
+        <figcaption class="stack"><p class="eyebrow muted">After</p><h3 class="t-eyebrow">The setting gains importance.</h3><p class="t-body-reduced muted">A vertical composition gives the building more space, with the characters grouped lower in the frame.</p></figcaption>
+      </figure></div>
+    </div>
+    <div class="container-text aistudio-inset aistudio-prompt-records">
+      <details class="aistudio-disclosure" open><summary class="t-eyebrow">Original prompt</summary><blockquote class="aistudio-prompt t-body">{{ studio_original_prompt }}</blockquote></details>
+      <details class="aistudio-disclosure" open><summary class="t-eyebrow">Revised prompt</summary><blockquote class="aistudio-prompt t-body">{{ studio_revised_prompt }}</blockquote></details>
+      <p class="t-caption muted">Both prompts are preserved from the project's original poster revision document.</p>
+      <div class="row aistudio-prompt-changes">{% for item in studio_prompt_changes %}<div class="col-12 col-md-6"><div class="stack"><h3 class="t-eyebrow">{{ item.title }}</h3><p class="t-body muted">{{ item.text }}</p></div></div>{% endfor %}</div>
+      <details class="aistudio-disclosure aistudio-reconstructed"><summary class="t-eyebrow">Reconstructed Prompt Example — trailer opening</summary><div class="stack"><p class="t-body-reduced muted">Written for this portfolio by studying the finished trailer. This is an illustrative reconstruction, not an original production prompt or a record of tool settings.</p><blockquote class="aistudio-prompt t-body">{{ studio_reconstructed_prompt }}</blockquote><p class="t-body-reduced muted">The example names a subject, location, lighting, mood, and camera intent. It connects prompt vocabulary to the opening footage without claiming these were the exact words used to generate it.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="section theme-white" id="process"><div class="container-text">
+  <div class="lockup"><p class="eyebrow muted">Creative process</p><h2 class="t-headline">From concept to campaign.</h2><p class="t-intro muted">A view of the project's creative stages, grounded in its brief, artwork, prompt comparison, and completed trailer.</p></div>
+  <ol class="aistudio-process">{% for item in studio_process %}<li><div class="stack"><h3 class="t-eyebrow">{{ item.title }}</h3><p class="t-body muted">{{ item.text }}</p></div></li>{% endfor %}</ol>
+  <section class="aistudio-tools" id="tools"><h3 class="t-headline-reduced">Tools used across the project.</h3><ul class="tool-list t-body">{% for tool in project.tool_list %}<li>{{ tool }}</li>{% endfor %}</ul></section>
+  <section class="aistudio-tools" id="features"><h3 class="t-headline-reduced">What the project brings together.</h3><ul class="feature-list t-body">{% for feature in project.feature_list %}<li>{{ feature }}</li>{% endfor %}</ul></section>
+</div></section>
+
+<section class="section theme-light"><div class="container-text">
+  <section id="role" class="detail-section"><p class="eyebrow muted">My contribution</p><h2 class="t-section">Generating the video material.</h2><p class="t-intro muted">{{ project.role }}</p></section>
+  <section id="challenge" class="detail-section"><p class="eyebrow muted">Challenges</p><h2 class="t-headline-reduced">Directing the visual priorities.</h2><p class="t-body prose">{{ project.challenges }}</p></section>
+  <section id="learning" class="detail-section"><p class="eyebrow muted">Learning takeaways</p><h2 class="t-headline-reduced">Make the direction specific.</h2><p class="t-body prose">{{ project.lessons_learned }}</p></section>
+</div></section>
+
+<section class="section theme-white" id="links"><div class="container-text lockup">
+  <p class="eyebrow muted">Original materials</p><h2 class="t-headline">Keep the creative record.</h2>
+  <p class="t-intro muted">Download the original project brief and artwork, the prompt revision document, the assignment document, and the full original MOV. The documents retain their embedded images.</p>
+  <div class="cta-row aistudio-download"><a class="button" href="{% static 'downloads/aistudio-originals.zip' %}" download>Download original materials (ZIP)</a></div>
+  <p class="t-caption muted aistudio-credit">Team Alpha: Eli Herman, Luke Rodgers, Hui Wang, and Stella Yue. Story, character visuals, posters, and trailer are presented as a team project.</p>
+</div></section>
+
+<dialog class="aistudio-lightbox" data-aistudio-lightbox aria-labelledby="aistudio-lightbox-title">
+  <div class="aistudio-lightbox-bar"><h2 class="t-body" id="aistudio-lightbox-title" data-aistudio-lightbox-title></h2><button class="aistudio-close t-body-reduced" type="button" data-aistudio-lightbox-close autofocus>Close<span class="visually-hidden"> enlarged image</span></button></div>
+  <img data-aistudio-lightbox-image alt="">
+</dialog>
+<script src="{% static 'js/aistudio-gallery.js' %}" defer></script>

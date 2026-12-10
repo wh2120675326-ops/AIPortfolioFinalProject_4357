@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Resume{% endblock %}
+{% block content %}
+<section class="page-hero theme-white"><div class="container-text">
+  <p class="eyebrow muted">Resume</p><h1 class="t-hero">Education, experience, and project work.</h1>
+  <div class="t-intro muted prose">{{ profile.resume_introduction|linebreaks }}</div>
+</div></section>
+<section class="section theme-light"><div class="container-text">
+  <div class="resume-panel row align-items-center">
+    <div class="col-12 col-md-5">
+      {% if profile.resume and resume_preview %}
+      <a class="resume-preview-link" href="{% static profile.resume %}" target="_blank" rel="noopener noreferrer" aria-label="Open Hui Wang's CV PDF in a new tab"><img class="resume-preview-image" src="{% static resume_preview %}" alt="Preview of Hui Wang's CV, including education, internship, project experience, and skills." width="1224" height="1584" loading="lazy"></a>
+      {% else %}
+      <div class="resume-paper" aria-hidden="true"><span class="eyebrow muted">Resume</span><p class="t-headline-reduced">{{ profile.display_name }}</p><div class="paper-lines"><span></span><span></span><span></span></div><span class="t-caption muted">{% if profile.resume %}PDF document{% else %}PDF to be added{% endif %}</span></div>
+      {% endif %}
+    </div>
+    <div class="col-12 col-md-7 resume-copy">
+      {% if profile.resume %}
+        <p class="eyebrow muted">The document</p><h2 class="t-section">My CV.</h2><p class="t-body muted">Read my education, internship experience, selected projects, and skills.</p>
+        <div class="resume-actions"><a class="button" href="{% static profile.resume %}" download>Download CV (PDF)</a><a class="link-more t-body-reduced" href="{% static profile.resume %}" target="_blank" rel="noopener noreferrer">Open CV in a new tab<span class="visually-hidden"> (opens in a new tab)</span></a></div>
+      {% else %}
+        <p class="eyebrow muted">The document</p><h2 class="t-section">Resume PDF.</h2><p class="t-body muted">The downloadable PDF will be added here.</p>
+      {% endif %}
+    </div>
+  </div>
+</div></section>
+{% if profile.resume and resume_preview %}
+<section class="section theme-white resume-reader"><div class="container-text">
+  <div class="stack"><p class="eyebrow muted">Read the document</p><h2 class="t-headline-reduced">The full CV.</h2></div>
+  <a class="resume-full-preview-link" href="{% static profile.resume %}" target="_blank" rel="noopener noreferrer" aria-label="Open the full CV PDF in a new tab"><img class="resume-full-preview" src="{% static resume_preview %}" alt="Full-page preview of Hui Wang's CV. Open the PDF for selectable document text." width="1224" height="1584" loading="lazy"></a>
+  <p class="t-body-reduced muted resume-reader-note">For full-size reading on any device, <a href="{% static profile.resume %}" target="_blank" rel="noopener noreferrer">open the PDF in a new tab<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+</div></section>
+{% endif %}
+<section class="section theme-white"><div class="container-text stack"><p class="eyebrow muted">A closer look</p><h2 class="t-section">See the work behind the resume.</h2><a class="link-more t-body" href="{% url 'portfolio:projects' %}">Explore projects</a></div></section>
+{% endblock %}

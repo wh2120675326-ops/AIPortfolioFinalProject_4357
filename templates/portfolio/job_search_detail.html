@@ -1,0 +1,87 @@
+{% load static %}
+<section class="section theme-light" id="job-search-demo" aria-labelledby="job-search-title">
+  <div class="container-text stack" data-job-search data-api-url="{% url 'portfolio:job_search_api' %}" data-export-url="{% url 'portfolio:job_excel_export' %}" data-inspect-url="{% url 'portfolio:job_excel_inspect' %}" data-user-append-url="{% url 'portfolio:job_excel_user_append' %}">
+    <p class="eyebrow muted">Interactive LangChain agent</p>
+    <h2 class="t-section" id="job-search-title">Find your next opportunity.</h2>
+    <p class="t-body muted">Describe a role and location in English or Chinese. The agent searches Adzuna, reviews up to five candidates against your requirements, and replies in English. Continue the conversation to refine your search.</p>
+    <p class="t-body-reduced muted">Supported criteria: job keywords, location and country, annual salary in local currency, full-time status, permanent contracts, and listing age. Remote work, visa sponsorship, and other unsupported filters may require you to revise the request.</p>
+    <div class="job-config t-body-reduced" data-config role="status">Checking live search configuration…</div>
+    <div class="job-conversation" data-conversation role="log" aria-label="Job search conversation" aria-live="polite" aria-relevant="additions">
+      <p class="t-body muted">Tell me what kind of job you are looking for and where you would like to work.</p>
+    </div>
+    <form class="job-search-form stack" data-search-form>
+      {% csrf_token %}
+      <label class="t-eyebrow" for="job-request">What are you looking for?</label>
+      <textarea id="job-request" name="message" rows="3" maxlength="2000" required placeholder="Find full-time Python developer jobs in Austin, Texas." aria-describedby="job-request-help" data-prompt></textarea>
+      <p id="job-request-help" class="t-caption muted">Up to 2,000 characters. Your request and candidate listing details are sent to OpenAI; search criteria are sent to Adzuna. Avoid including personal contact details.</p>
+      <div class="job-actions"><button type="submit" class="button" data-search disabled>Search Jobs</button><button type="button" class="button button-secondary" data-clear disabled>Clear Conversation</button></div>
+    </form>
+    <p class="t-body-reduced job-status" data-status role="status" aria-live="polite"></p>
+    <p class="t-body-reduced job-error" data-error role="alert" hidden></p>
+    <section class="job-results stack" aria-labelledby="job-results-title">
+      <div class="job-results-heading"><h3 class="t-headline-reduced" id="job-results-title">Search results.</h3><span class="t-body-reduced muted" data-count>Search to see real listings.</span></div>
+      <p class="t-body-reduced muted">Cards below use actual search-tool records. Missing salary is left unspecified; estimated salary is labeled. Follow the source link to confirm availability and apply. This agent does not submit applications.</p>
+      <div class="job-selection-toolbar">
+        <label class="job-selection t-body-reduced"><input type="checkbox" data-select-all disabled> Select all current jobs</label>
+        <span class="t-caption muted" data-selection-count role="status">0 selected</span>
+      </div>
+      <div class="job-cards" data-results></div>
+      <section class="job-excel-panel stack" aria-labelledby="job-excel-title">
+        <h4 class="t-eyebrow" id="job-excel-title">Keep your shortlist in Excel.</h4>
+        <p class="t-body-reduced muted">Create a new .xlsx file from the current results. Downloads work independently of Google Sheets and any connected workbook. Files include listing details, application links, and your search request.</p>
+        <div class="job-actions">
+          <button type="button" class="button" data-export-selected disabled>Download Selected Jobs (.xlsx)</button>
+          <button type="button" class="button button-secondary" data-export-all disabled>Download All Current Jobs (.xlsx)</button>
+        </div>
+        <hr>
+        <h4 class="t-eyebrow">Append to your existing Excel workbook.</h4>
+        <p class="t-body-reduced muted">Choose your own .xlsx file, select a worksheet, and match your columns to job fields. You can also create a new job worksheet inside that workbook.</p>
+        <p class="t-caption muted">Your chosen workbook is processed temporarily in server memory. It is not stored as a shared site file or sent to OpenAI, Adzuna, or Google. Standard .xlsx files up to 8 MiB are supported.</p>
+        <div class="job-actions">
+          <button type="button" class="button button-secondary" data-connect-excel>Connect Local Excel (write back)</button>
+          <button type="button" class="button button-secondary" data-upload-excel>Upload Excel (download updated copy)</button>
+          <button type="button" class="button button-secondary" data-disconnect-excel hidden>Disconnect Workbook</button>
+        </div>
+        <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-workbook-file aria-label="Choose your Excel workbook" hidden>
+        <p class="t-body-reduced" data-workbook-status role="status">No workbook connected. New Excel downloads are always available.</p>
+        <div class="job-workbook-options stack" data-workbook-options hidden>
+          <label class="t-body-reduced" for="job-target-sheet">Destination worksheet</label>
+          <select id="job-target-sheet" data-target-sheet></select>
+          <p class="t-caption muted" data-target-note></p>
+          <div class="job-column-mapping" data-column-mapping></div>
+          <p class="t-caption muted">Existing worksheets use column headers in row 1. Map Job Title and Application Link at minimum; unmapped columns are left blank in new rows. Map Job ID and Country to skip duplicates. A new or empty worksheet uses the complete job schema.</p>
+          <label class="job-selection t-body-reduced"><input type="checkbox" data-append-confirm> I have reviewed this file and destination and want to append the selected jobs.</label>
+          <div class="job-actions"><button type="button" class="button" data-append-excel disabled>Append Selected Jobs to My Excel</button><button type="button" class="button button-secondary" data-append-copy hidden disabled>Append &amp; Download Updated Copy</button></div>
+        </div>
+        <details class="job-online-help">
+          <summary class="t-body-reduced">Using a shared or online Excel workbook?</summary>
+          <p class="t-caption muted">A shared .xlsx file already synced to your computer can be selected above. Saving back updates that local file; your storage app controls cloud syncing. An online-only sharing URL is not connected by these controls. Download a copy and use the upload option, then save the result back yourself. Direct online append requires a connection for the specific storage provider and your account's write authorization.</p>
+        </details>
+        <p class="t-body-reduced" data-workbook-receipt role="status" aria-live="polite"></p>
+        <p class="t-body-reduced job-error" data-workbook-error role="alert" hidden></p>
+        <button type="button" class="button button-secondary" data-recover-workbook hidden>Download Prepared Update</button>
+        <p class="t-body-reduced" data-excel-receipt role="status" aria-live="polite"></p>
+        <p class="t-body-reduced job-error" data-excel-error role="alert" hidden></p>
+      </section>
+      <p class="t-body-reduced muted" data-save-note></p>
+      <button type="button" class="button" data-save disabled>Save Selected Jobs to Google Sheets</button>
+      <p class="t-caption muted">Saving is optional and uses the site owner’s configured worksheet. It includes the selected listings and your search request. Chat alone never saves jobs; only an actual save receipt below confirms a write.</p>
+      <p class="t-body-reduced" data-receipt role="status"></p>
+    </section>
+    <p class="t-caption muted">Conversation and results are kept temporarily on this server and reset after inactivity or a server restart. The demo handles one operation at a time. API availability, account quotas, and listing quality affect results.</p>
+    <noscript><p class="t-body">Enable JavaScript to use this interactive job search.</p></noscript>
+  </div>
+</section>
+<section class="section detail-body theme-white"><div class="container-text stack">
+  <section id="business-problem" class="detail-section"><p class="eyebrow muted">The context</p><h2 class="t-headline-reduced">Turn requirements into a shortlist.</h2><p class="t-body">{{ project.business_problem }}</p></section>
+  <section id="tools" class="detail-section"><h2 class="t-headline-reduced">Tools used.</h2><ul class="tool-list t-body">{% for tool in project.tool_list %}<li>{{ tool }}</li>{% endfor %}</ul></section>
+  <section id="features" class="detail-section stack"><h2 class="t-headline-reduced">Two agents, distinct responsibilities.</h2><ol class="t-body job-architecture"><li><strong>Chat Agent:</strong> remembers the conversation, clarifies missing requirements, and calls the existing search tool.</li><li><strong>Search pipeline:</strong> OpenAI structures the filters, Adzuna returns candidates, and OpenAI reviews each match. Only retained provider records become job cards.</li><li><strong>Sheets Agent:</strong> after an explicit button request, saves exactly the selected cached positions. The original sheet-header validation, country/job-ID deduplication, RAW append, and tool receipts are reused.</li></ol></section>
+  <section id="role" class="detail-section"><h2 class="t-headline-reduced">My contribution.</h2><p class="t-body">{{ project.role }}</p></section>
+  <section id="challenge" class="detail-section"><h2 class="t-headline-reduced">Limits and safeguards.</h2><p class="t-body">{{ project.challenges }}</p></section>
+  <section id="learning" class="detail-section"><h2 class="t-headline-reduced">Architecture takeaway.</h2><p class="t-body">{{ project.lessons_learned }}</p></section>
+  <section id="visual" class="detail-section"><p class="eyebrow muted">Data flow</p><h2 class="t-headline-reduced">From a conversation to a source listing.</h2><p class="t-body">Web conversation → Chat Agent → filter extraction → Adzuna → match review → result cards → selected positions → Excel download, your connected workbook, or optional Sheets Agent → save receipt.</p></section>
+  <section id="links" class="detail-section"><h2 class="t-headline-reduced">Try it above.</h2><a href="#job-search-demo" class="link-more t-body">Open the Job Search Agent</a><p class="t-body-reduced muted">No sample job listings are preloaded. Live results appear only after a real search. The interface does not expose the owner’s API keys or Google credentials.</p></section>
+</div></section>
+<script src="{% static 'js/job-search.js' %}?v=44cd3966" defer></script>
+
+<script src="{% static 'js/job-workbook.js' %}?v=3309a153" defer></script>

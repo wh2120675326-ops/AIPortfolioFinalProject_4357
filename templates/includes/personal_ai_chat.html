@@ -1,0 +1,40 @@
+<div class="personal-ai personal-ai--{{ chat_mode }}" data-personal-ai data-mode="{{ chat_mode }}"
+  data-state-url="{% url 'portfolio:personal_ai_state' %}" data-chat-url="{% url 'portfolio:personal_ai_chat' %}" data-reset-url="{% url 'portfolio:personal_ai_new_chat' %}">
+  {% if chat_mode == 'floating' %}
+  <button class="personal-ai-bubble" type="button" aria-label="Open Hui Wang's AI Assistant" aria-expanded="false" aria-controls="personal-ai-panel" data-ai-open>
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-3 3V11.5A7.5 7.5 0 0 1 9.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 11.5h8M7 8.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
+  {% endif %}
+  <section id="personal-ai-panel" class="personal-ai-panel" aria-labelledby="personal-ai-title" {% if chat_mode == 'floating' %}inert aria-hidden="true"{% endif %}>
+    <header class="personal-ai-header">
+      <div><h2 id="personal-ai-title" class="personal-ai-title">Hui Wang's AI Assistant</h2><p class="personal-ai-subtitle">A conversation about Hui's work.</p></div>
+      <div class="personal-ai-controls">
+        <button type="button" class="personal-ai-reset" data-ai-reset>New Chat</button>
+        {% if chat_mode == 'floating' %}
+        <button type="button" class="personal-ai-icon" aria-label="Minimize chat" data-ai-close><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 13h12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <button type="button" class="personal-ai-icon" aria-label="Close chat" data-ai-close><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        {% endif %}
+      </div>
+    </header>
+    <div class="personal-ai-messages" data-ai-messages role="log" aria-label="Conversation" aria-live="off" tabindex="0">
+      <div class="personal-ai-welcome" data-ai-welcome>
+        <p class="personal-ai-welcome-title">Hello. What would you like to know?</p>
+        <p>I'm Hui's AI assistant. Ask me about his projects, experience, or skills—in English or Chinese.</p>
+        <div class="personal-ai-suggestions" aria-label="Suggested questions">
+          <button type="button" data-ai-question="What projects has Hui worked on?">Explore Hui's projects</button>
+          <button type="button" data-ai-question="How does Hui's LangChain job search agent work?">Explain the job search agent</button>
+          <button type="button" data-ai-question="What are Hui's technical skills?">Ask about his skills</button>
+        </div>
+      </div>
+      <div data-ai-transcript></div>
+    </div>
+    <p class="personal-ai-status" data-ai-status role="status" aria-live="polite"></p>
+    <form class="personal-ai-form" data-ai-form>
+      <label class="visually-hidden" for="personal-ai-message">Your message</label>
+      <textarea id="personal-ai-message" class="form-control" name="message" rows="2" maxlength="2000" placeholder="Ask about Hui…" required data-ai-input aria-describedby="personal-ai-hint"></textarea>
+      <button type="submit" class="button personal-ai-send" data-ai-send>Send</button>
+    </form>
+    <p id="personal-ai-hint" class="personal-ai-note">AI answers can be mistaken. Please don't share sensitive information. Chats expire after inactivity or a server restart.</p>
+    <noscript><p class="personal-ai-note">Enable JavaScript to use the assistant.</p></noscript>
+  </section>
+</div>

@@ -1,0 +1,54 @@
+{% load static %}
+<section id="results" class="detail-section stack" aria-labelledby="demo-results-title">
+  <p class="eyebrow muted">Historical demo results</p>
+  <h2 id="demo-results-title" class="t-headline-reduced">Review the request and the response.</h2>
+  <p class="t-body">These examples summarize screenshots supplied by the project author: stored requests, a selected intake result, and eight generated quote emails. Expand an example to inspect the itemized price and proposed times.</p>
+  <p class="t-body-reduced muted">This is a review of past outputs, not a live simulation or a new workflow execution. All displayed totals add up correctly. The screenshots do not verify every workflow step, current availability, or appointment feasibility. Company-name placeholders and original email formatting are retained.</p>
+  <div class="ace-demo-overview" aria-label="Examples in this demo">
+    <a href="#demo-faucet-updated"><strong>$250</strong><span>Faucet replacement</span></a>
+    <a href="#demo-ceiling-fan"><strong>$210</strong><span>Ceiling fan installation</span></a>
+    <a href="#demo-door-lock"><strong>$105</strong><span>Door lock replacement</span></a>
+    <a href="#demo-repair-dec6"><strong>$145</strong><span>Faucet repair</span></a>
+  </div>
+  <div class="ace-demo-cases">
+    {% for case in demo_emails %}
+    <details class="ace-demo-case" id="demo-{{ case.id }}" {% if forloop.first %}open{% endif %}>
+      <summary class="t-body"><span>{{ case.title }}</span><span class="ace-demo-toggle" aria-hidden="true">+</span></summary>
+      <div class="ace-demo-content stack">
+        <p class="eyebrow muted">Historical email output</p>
+        <div class="ace-demo-table-wrap"><table class="ace-demo-table t-body-reduced">
+          <caption>{{ case.service }} — itemized quote shown in the email</caption>
+          <thead><tr><th scope="col">Base service</th><th scope="col">Travel fee</th><th scope="col">Urgency fee</th><th scope="col">Total quote</th></tr></thead>
+          <tbody><tr><td>${{ case.base }}</td><td>${{ case.travel }}</td><td>${{ case.urgency }}</td><td><strong>${{ case.total }}</strong></td></tr></tbody>
+        </table></div>
+        <div><h3 class="t-eyebrow">Proposed appointment options</h3><ol class="t-body-reduced ace-demo-slots">{% for slot in case.slots %}<li>{{ slot }}</li>{% endfor %}</ol></div>
+        <p class="t-body-reduced muted">{{ case.note }}</p>
+        {% if demo_screenshots_available %}
+        <figure class="ace-demo-figure">
+          <a href="{% static case.image %}" target="_blank" rel="noopener noreferrer" aria-label="Enlarge {{ case.title }} email screenshot (opens in a new tab)"><img src="{% static case.image %}" width="{{ case.image_width }}" height="{{ case.image_height }}" alt="Redacted original email: {{ case.title }}. Contains an itemized quote and three proposed appointment options." loading="lazy"></a>
+          <figcaption class="t-caption muted">Original email screenshot with the private recipient header removed. Click to enlarge.</figcaption>
+        </figure>
+        {% endif %}
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+  <h3 class="t-headline-reduced">Follow the input into intake.</h3>
+  <p class="t-body muted">The request and intake panels share the displayed John Smith timestamp and faucet description. They illustrate the handoff from form-response data to a structured service classification; no matching end-to-end execution log was supplied.</p>
+  {% for record in demo_records %}
+  <details class="ace-demo-case">
+    <summary class="t-body"><span>{{ record.title }}</span><span class="ace-demo-toggle" aria-hidden="true">+</span></summary>
+    <div class="ace-demo-content stack">
+      <p class="t-body-reduced">{{ record.description }}</p>
+      {% if demo_screenshots_available %}
+      <figure class="ace-demo-figure">
+        <a href="{% static record.image %}" target="_blank" rel="noopener noreferrer" aria-label="Enlarge {{ record.title }} screenshot (opens in a new tab)"><img src="{% static record.image %}" width="{{ record.image_width }}" height="{{ record.image_height }}" alt="Redacted {{ record.title }} screenshot; email, phone, and street-address values are covered." loading="lazy"></a>
+        <figcaption class="t-caption muted">Original screenshot with private contact details and street addresses covered. Click to enlarge.</figcaption>
+      </figure>
+      {% endif %}
+    </div>
+  </details>
+  {% endfor %}
+  <p class="ace-notice t-body-reduced"><strong>Scheduling still needs validation.</strong> One email proposes December 5 afternoon slots, while the request table shows December 5 evening submissions. The exact run linkage is unverified. A production system should reject past slots and validate every proposed time before sending it.</p>
+  <a class="link-more t-body" href="#service-request">Open the live request form</a>
+</section>

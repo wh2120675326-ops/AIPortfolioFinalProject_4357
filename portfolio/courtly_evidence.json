@@ -1,0 +1,84 @@
+{
+  "source_sha256": {
+    "docs/project-requirements.txt": "2d7658b980c455c2e677a3571d2571abf8a093dfce55e8311e99370ddc5d014e",
+    "docs/business-rules.md": "7a0695289f65e9e8c5514a7412e02d860081e22508576ac044c90e9cf5397b51",
+    "league/models.py": "e46aa5a18458602ae48c040ec8dc9396d01079bb9d15f43903e0811d5eba2820",
+    "league/services/scheduler.py": "9db80b97e132f1b6445fb9fb27e461f652d326760ba0a892c7e8522da8aff0bd",
+    "league/services/operations.py": "212256e5e24d2533e521e6083c37483b37d8377d32c86f7ade3b88e0b571f27e",
+    "league/views.py": "12d07b8d9f2491766c2b08cd8f834ef3990cdc53cd552a87441f329443e4bba8",
+    "league/tests.py": "2e248ab7a8e2b67939e08a73c53118644fa01606c9740bfefc7d6e288611b735",
+    "config/settings.py": "f54409164a192ab6739a9d235260141b0dc2f11d73aa9e53783ceba6b98a67f1",
+    "requirements.txt": "0e770ef09a9b38718d07ed68bfd21b7c50868a378059f8687b54e976b9d7fed8",
+    "start.sh": "aaf82adaab469439beea1f5d72e20ffe723612c09df7be0c14c082f89d188899"
+  },
+  "screenshots": [
+    {
+      "title": "League dashboard",
+      "file": "images/projects/courtly/dashboard.jpg",
+      "source": "artifacts/dashboard.jpg",
+      "sha256": "0b32dad219bc07a52476a7947386e9c01928904980bb274dc03db29253ed055f",
+      "alt": "Courtly's local demo dashboard with league overview and a league card.",
+      "caption": "An organizer can open existing leagues or create a new one."
+    },
+    {
+      "title": "Schedule workbench",
+      "file": "images/projects/courtly/schedule-workspace.jpg",
+      "source": "artifacts/schedule-workspace.jpg",
+      "sha256": "db6c32d969d5a3468d3ff34942c0e67a61f01e2ac90085ac37d8c338bf6642b0",
+      "alt": "Match settings, weekly session allocation, and preview controls in Courtly's local demo.",
+      "caption": "Set counts and duration, select playing sessions, then preview before saving."
+    },
+    {
+      "title": "Court timetable",
+      "file": "images/projects/courtly/court-timetable.jpg",
+      "source": "artifacts/court-timetable.jpg",
+      "sha256": "f207f8020ca5783dfdc320b46e568e55d8464967eb9fc2104aca787574ba32f0",
+      "alt": "A Courtly timetable with Court 7, Court 8, Court 9, match entries, reserved blocks, and available time.",
+      "caption": "Shared reservations are visible as occupied time without exposing another division's teams."
+    },
+    {
+      "title": "Score review",
+      "file": "images/projects/courtly/score-review.jpg",
+      "source": "artifacts/score-review.jpg",
+      "sha256": "7ec010a930a2791193ffb5633783ab2c7861b7f12be5f063bc3e22788618c8f2",
+      "alt": "Courtly's score-review filters, status totals, and pending match score actions in the local demo.",
+      "caption": "Review scores by division, session, and status before confirming results."
+    }
+  ],
+  "snippets": [
+    {
+      "file": "league/services/scheduler.py",
+      "start_line": 60,
+      "end_line": 61,
+      "code": "    if mode == 'per_team' and n * count % 2:\n        raise SchedulingError('Exact matches per team is impossible: teams × matches per team must be even. Change either input.')",
+      "title": "Reject an impossible match count",
+      "explanation": "Every match involves two teams. An odd teams × matches-per-team total cannot be divided into complete matches, so the scheduler rejects it before building fixtures."
+    },
+    {
+      "file": "league/services/scheduler.py",
+      "start_line": 45,
+      "end_line": 46,
+      "code": "def overlaps(a, b):\n    return a.start < b.end and b.start < a.end",
+      "title": "Define a time conflict precisely",
+      "explanation": "Intervals are half open: one match may start when another ends. Inside the allocator, overlapping bookings are also checked for shared courts and shared players."
+    },
+    {
+      "file": "league/views.py",
+      "start_line": 320,
+      "end_line": 325,
+      "code": "                token = request.POST.get('confirmation','')\n                try:\n                    if token != request.session.get(preview_key) or signing.loads(token,salt='schedule-preview',max_age=1800) != payload:\n                        raise signing.BadSignature\n                except (signing.BadSignature,TypeError):\n                    raise ValidationError('Settings changed or the preview expired. Generate a fresh preview before saving.')",
+      "title": "Bind confirmation to the preview",
+      "explanation": "Saving requires the session's latest signed preview token, the same input values, and a token no older than 30 minutes. Changed or expired previews must be regenerated."
+    },
+    {
+      "file": "league/services/operations.py",
+      "start_line": 118,
+      "end_line": 122,
+      "code": "    before = {'a':match.score_a,'b':match.score_b,'status':match.status}\n    match.score_a,match.score_b = a,b\n    match.status = 'final' if manager and finalize else 'submitted'\n    match.save(update_fields=['score_a','score_b','status'])\n    ScoreAudit.objects.create(match=match,actor=user,before=before,after={'a':a,'b':b,'status':match.status},reason=reason)",
+      "title": "Keep score changes traceable",
+      "explanation": "This excerpt is inside the transaction-protected record_score function. Its earlier checks enforce authorization and valid final scores. The audit stores the old result, new result, actor, and correction reason."
+    }
+  ],
+  "test_definitions": 53,
+  "screenshot_origin": "Original local demo captures; not a claim about current live data."
+}

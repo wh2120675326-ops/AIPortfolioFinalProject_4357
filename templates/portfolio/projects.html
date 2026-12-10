@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<section class="page-hero theme-white"><div class="container">
+  <p class="eyebrow muted">The collection</p>
+  <h1 class="t-hero">Projects. In detail.</h1>
+  <p class="t-intro muted">From the business problem to the lessons learned. Explore each course project and the process behind it.</p>
+</div></section>
+<section class="project-collection theme-light"><div class="container">
+  <form class="filter-bar row align-items-end" method="get" action="{% url 'portfolio:projects' %}">
+    <div class="col-12 col-md-6"><label class="form-label t-body-reduced" for="category">Browse by category</label>
+      <select class="form-select" name="category" id="category">
+        <option value="">All projects</option>
+        {% for category in categories %}<option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>{{ category }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-6 filter-actions"><button class="button" type="submit">Apply filter</button>{% if selected_category %}<a class="t-body-reduced" href="{% url 'portfolio:projects' %}">Clear filter</a>{% endif %}<p class="t-body-reduced muted" aria-live="polite">{{ projects|length }} project{{ projects|length|pluralize }}</p></div>
+  </form>
+  <div class="row">
+    {% for project in projects %}<div class="col-12 col-md-6">{% include 'includes/project_card.html' %}</div>
+    {% empty %}<div class="col-12"><div class="empty-state stack"><h2 class="t-headline-reduced">No projects here yet.</h2><p class="t-body muted">Try another category or return to all projects.</p><a class="link-more" href="{% url 'portfolio:projects' %}">View all projects</a></div></div>{% endfor %}
+  </div>
+</div></section>
+{% endblock %}

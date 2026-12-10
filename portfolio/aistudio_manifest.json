@@ -1,0 +1,60 @@
+{
+  "description": "Unmodified source documents and MOV; exact embedded images; separate browser playback MP4.",
+  "original_files": {
+    "$100 Million Movie Challenge.docx": "8a9f3e8925fc33dd317752f3c8bbd7f6771ecc4559c7d5e518fedf81b192fc0f",
+    "Example 1.docx": "1d30afafd64f266530b93dc8fd28c07725c8987ca31ec44bfba64109fc78bc55",
+    "成片.MOV": "518091b19bc01b204276317490b7abc1588e5437a922f132ca31d0cf453b2e9f",
+    "🎬 The.docx": "23f60e950e1e5d67f75cc02bbe15b0d4465560506302582d78a81db560bdea63"
+  },
+  "images": {
+    "hero-poster.png": {
+      "document": "$100 Million Movie Challenge.docx",
+      "member": "word/media/image7.png",
+      "sha256": "cefe6cc46cd1254110acce4fd459726a122509f4ec2c30909ecb36f37d533756"
+    },
+    "world-poster.png": {
+      "document": "$100 Million Movie Challenge.docx",
+      "member": "word/media/image5.png",
+      "sha256": "e6c5f566a69a91c457cae9a78bf8dbfc64443e3dab25eda52f88012bade67dc7"
+    },
+    "mystery-poster.png": {
+      "document": "$100 Million Movie Challenge.docx",
+      "member": "word/media/image4.png",
+      "sha256": "88b0018209a50c60887c095d4250d197ed2e9e555e12b6ff6ca209e9b633be37"
+    },
+    "alex.jpg": {
+      "document": "$100 Million Movie Challenge.docx",
+      "member": "word/media/image3.jpg",
+      "sha256": "2781ffb9b600a4b11ead0756e9a5a7b315da40bddb20d783bc9f26c7f22b5819"
+    },
+    "ryan.jpg": {
+      "document": "$100 Million Movie Challenge.docx",
+      "member": "word/media/image2.jpg",
+      "sha256": "d8d4c398eff9b650321633fa64ffb7d7d1875ae6bad8d3cef299a161b831a1a8"
+    },
+    "maya.jpg": {
+      "document": "$100 Million Movie Challenge.docx",
+      "member": "word/media/image1.jpg",
+      "sha256": "d4b7a6ebae3640cc0ca008475a2819a9d16e3d6988da9bb49c07aec67d3d2c6e"
+    },
+    "ethan.jpg": {
+      "document": "$100 Million Movie Challenge.docx",
+      "member": "word/media/image6.jpg",
+      "sha256": "1d7230737f7edc02f19b2054d636dab6f7b81dd518db1e47327bd2f1bc151927"
+    },
+    "poster-before.png": {
+      "document": "Example 1.docx",
+      "member": "word/media/image1.png",
+      "sha256": "54097520335fc4c5df71693a3a86eaa92e38e5ab05e683ef05cb8d2b2a5c80a3"
+    }
+  },
+  "playback": {
+    "path": "videos/aistudio/the-fifth-signal.mp4",
+    "sha256": "258fdf487d4068a041eac47a73d5e44ef9c73ce55847733e5c03ba4c20810ec2",
+    "duration_seconds": 50.633333,
+    "codecs": [
+      "h264",
+      "aac"
+    ]
+  }
+}

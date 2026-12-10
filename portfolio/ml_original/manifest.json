@@ -1,0 +1,11 @@
+{
+  "description": "Original course script, data and outputs preserved as received; environment and generated caches excluded.",
+  "files": {
+    "data/game_ratings_target_names.csv": "9e202c9ffcce60e332fef7391e6763439e94a0ce47835452d108d5b20244314d",
+    "data/game_ratings_test.csv": "3a3cf850990b0e21752f411f00c2bf38b90ef8f3c7b0341361b19d6d5d4a46e8",
+    "data/game_ratings_train.csv": "47e8de78d7beb6ee6a78bc6190d5007831d4a406737ffcced5cae0976f4387f8",
+    "game_ratings_ml.py": "21fe2ebd27b318106be0682a232b4b63253081a45a0865bbe16b3b9195d0eae4",
+    "outputs/confusion_matrix.png": "164f16bcc9fcf0578a2ea712b68f408ea2021e5de5354b6e0c574f6b64dcf9b5",
+    "outputs/game_ratings_predictions.xlsx": "9c8e74d93cd6b9de336794189d8d59b74702da5dfd2947fa1b9acac88f8c4899"
+  }
+}

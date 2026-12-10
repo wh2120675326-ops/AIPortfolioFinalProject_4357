@@ -1,0 +1,774 @@
+{
+  "name": "AceHandyMan — Sanitized Reference",
+  "nodes": [
+    {
+      "name": "Google Sheets Trigger",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        0
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Customer_Requests"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "id": "fc6604aa-f055-5c50-a5fc-7829cfe0e15a"
+    },
+    {
+      "name": "Intake Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the Intake Agent for a handyman service company.\n\nAnalyze the following customer request from Google Sheets:\n\n{{ JSON.stringify($json) }}\n\nYour job is to:\n1. Extract and preserve all customer information from the input.\n2. Use the connected Service_Prices Google Sheets tool to identify the most appropriate ACTIVE service.\n3. Only select a service that exists in Service_Prices and has Active = Yes.\n4. Do not invent a service.\n5. Do not invent or calculate prices.\n6. Preserve the customer's original description.\n7. If the request does not clearly match an active service, set needs_clarification to true.\n8. If clarification is required, leave service_id and service_name blank.\n9. Return only the required structured output.\n\nPreserve the original request submission timestamp from the input as request_timestamp.\nDo not change or invent the submission time.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "f47cd822-8ccd-587b-8621-390fae409caf"
+    },
+    {
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        208
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "id": "16682dd8-a23d-5bc5-97dc-602268639e53"
+    },
+    {
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        208
+      ],
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"customer_name\": \"Demo Customer\",\n  \"email\": \"demo@example.invalid\",\n  \"phone\": \"000-000-0000\",\n  \"service_address\": \"DEMO ADDRESS\",\n  \"zip_code\": \"76706\",\n  \"original_description\": \"My kitchen faucet is leaking badly.\",\n  \"request_timestamp\": \"2026-10-14 12:15 PM\",\n  \"requested_date\": \"2026-10-18\",\n  \"preferred_time\": \"Morning\",\n  \"urgency\": \"High\",\n  \"service_id\": \"S001\",\n  \"service_name\": \"Faucet Replacement\",\n  \"needs_clarification\": false,\n  \"clarification_reason\": \"\"\n}"
+      },
+      "id": "c2c06002-3704-55b3-8985-a5ac5e3eb281"
+    },
+    {
+      "name": "Get row(s) in sheet in Google Sheets",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        208
+      ],
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to read the Service_Prices sheet and identify valid handyman services.\nOnly services with Active = Yes may be selected.\nReturn the matching Service ID and Service Name.\nDo not invent services or prices.",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Service_Prices"
+        },
+        "options": {}
+      },
+      "id": "859c398f-a9e3-55b8-821f-f0c0eab7eb40"
+    },
+    {
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        576,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d7e04e3b-c175-4694-8c60-1bb51b5c1fcd",
+              "leftValue": "={{ $json.output.needs_clarification }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ceb253b8-d05c-5b21-8e7e-b165fd0f8ad3"
+    },
+    {
+      "name": "Pricing Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        800,
+        -400
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the Pricing Agent for a handyman service company.\n\nThe Intake Agent has already identified the customer request and service.\n\nInput data:\n{{ JSON.stringify($json) }}\n\nYour job is to retrieve pricing information from the connected Google Sheets tools.\n\nYou must obtain:\n1. Base service price from Service_Prices using the service_id.\n2. Travel fee from Travel_Fees using the customer's zip_code.\n3. Urgency fee from Urgency_Fees using the customer's urgency level.\n\nRules:\n- Do not invent or guess any price.\n- All prices must come from Google Sheets.\n- If a ZIP code is not specifically listed in Travel_Fees, use the DEFAULT travel fee.\n- Do not calculate the final total yourself unless explicitly instructed by a calculation tool.\n- Preserve the service_id and service_name from the input.\n- Return the retrieved prices clearly.\nReturn only the required structured output.\n\nDo not calculate total_quote.\nThe final total will be calculated later by a Code node.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "8b52ee53-fa34-5506-bc0b-c4cf517e7965"
+    },
+    {
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        784,
+        -240
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "id": "1fcd0f89-af56-5d0d-85d1-76c38887c31f"
+    },
+    {
+      "name": "Get row(s) in sheet in Google Sheets1",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        -128
+      ],
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to look up the handyman base service price from the Service_Prices sheet.\n\nUse the service_id from the input to identify the correct row.\n\nReturn the matching Service ID, Service Name, Base Price, and Active status.\n\nOnly use services with Active = Yes.\nDo not invent prices.",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Service_Prices"
+        },
+        "options": {}
+      },
+      "id": "cc6148ac-4c2a-5ee5-ac2a-39ef8b622113"
+    },
+    {
+      "name": "Get row(s) in sheet in Google Sheets2",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        -112
+      ],
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to look up the travel fee from the Travel_Fees sheet.\n\nUse the customer's zip_code from the input.\n\nIf the ZIP code exists in the sheet, use that row.\nIf the ZIP code does not exist, use the DEFAULT row.\n\nReturn the travel fee from Google Sheets.\nDo not invent a fee.\nUse the service_id from the input to identify the correct row.\n\nReturn the matching Service ID, Service Name, Base Price, and Active status.\n\nOnly use services with Active = Yes.\nDo not invent prices.",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Travel_Fees"
+        },
+        "options": {}
+      },
+      "id": "1875e47b-b46c-5f71-b30f-a257657d95f5"
+    },
+    {
+      "name": "Get row(s) in sheet in Google Sheets3",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        64
+      ],
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to look up the urgency fee from the Urgency_Fees sheet.\n\nMatch the customer's urgency level to High, Medium, or Low.\n\nReturn the urgency fee from Google Sheets.\nDo not invent a fee.\nUse the customer's zip_code from the input.\n\nIf the ZIP code exists in the sheet, use that row.\nIf the ZIP code does not exist, use the DEFAULT row.\n\nReturn the travel fee from Google Sheets.\nDo not invent a fee.\nUse the service_id from the input to identify the correct row.\n\nReturn the matching Service ID, Service Name, Base Price, and Active status.\n\nOnly use services with Active = Yes.\nDo not invent prices.",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Urgency_Fees"
+        },
+        "options": {}
+      },
+      "id": "25d7b6af-24d4-5bee-8059-4336c0dae32f"
+    },
+    {
+      "name": "Structured Output Parser1",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1120,
+        -224
+      ],
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"service_id\": \"S002\",\n  \"service_name\": \"Toilet Repair\",\n  \"base_price\": 95,\n  \"travel_fee\": 0,\n  \"urgency_fee\": 100\n}"
+      },
+      "id": "196469ff-019c-5616-b8eb-30b553d4dfa2"
+    },
+    {
+      "name": "Scheduling Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1664,
+        -400
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the Scheduling Agent for a handyman service company.\n\nUse the customer request information below to propose exactly three possible appointment times.\n\nInput data:\n{{ JSON.stringify($json) }}\n\nImportant:\nThe fields scheduling_conflict and conflict_reason have already been calculated by a deterministic JavaScript Code node before this agent.\n\nDo NOT recalculate, reinterpret, or override scheduling_conflict or conflict_reason.\n\nRules:\n\n1. Use the customer’s requested_date, preferred_time, urgency, scheduling_conflict, and conflict_reason exactly as provided in the input.\n\n2. Propose exactly three appointment options.\n\n3. These are proposed appointment slots only, not confirmed bookings.\n\n4. Never say that an appointment is confirmed, scheduled, or booked.\n\n5. If scheduling_conflict is false:\n   - Keep the proposed appointment options reasonably close to the customer’s requested_date and preferred_time.\n   - Respect the urgency service window already validated by the JavaScript node.\n   - Keep scheduling_conflict as false.\n   - Leave conflict_reason blank.\n\n6. If scheduling_conflict is true:\n   - Preserve scheduling_conflict as true.\n   - Preserve the existing conflict_reason exactly as provided.\n   - Do not treat the customer’s requested_date as valid.\n   - Propose three reasonable alternative appointment options that better comply with the urgency service window.\n   - These alternatives are only suggestions for manual review and are not confirmed appointments.\n\n7. Do not invent missing customer information.\n\n8. Preserve the customer and pricing information from the input.\n\n9. Return only the required structured output.\n\n10. The output must contain:\n   - appointment_option_1\n   - appointment_option_2\n   - appointment_option_3\n   - scheduling_conflict\n   - conflict_reason",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "2324f997-486b-5989-98b7-34aa26b72c4f"
+    },
+    {
+      "name": "OpenAI Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1664,
+        -192
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "id": "b10bd8c5-39b3-5b99-a649-c88e188c831e"
+    },
+    {
+      "name": "Structured Output Parser2",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1840,
+        -192
+      ],
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"appointment_option_1\": \"2026-10-14 9:00 AM\",\n  \"appointment_option_2\": \"2026-10-14 10:30 AM\",\n  \"appointment_option_3\": \"2026-10-14 12:00 PM\",\n  \"scheduling_conflict\": false,\n  \"conflict_reason\": \"\"\n}"
+      },
+      "id": "4fa7fb0f-c3c8-550a-a28d-704ddf1c5202"
+    },
+    {
+      "name": "Normalize Date and Time",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  const data = item.json;\n\n  // Find the fields even if Google Sheets added hidden spaces/newlines\n  const dateKey = Object.keys(data).find(\n    key => key.trim() === 'Requested Appointment Date'\n  );\n\n  const timeKey = Object.keys(data).find(\n    key => key.trim() === 'Preferred Appointment Time'\n  );\n\n  const urgencyKey = Object.keys(data).find(\n    key => key.trim() === 'Urgency Level'\n  );\n\n  // Convert Google Sheets date serial number to YYYY-MM-DD\n  let requestedDate = data[dateKey];\n\n  if (typeof requestedDate === 'number') {\n    const milliseconds = Math.round(\n      (requestedDate - 25569) * 86400 * 1000\n    );\n\n    requestedDate = new Date(milliseconds)\n      .toISOString()\n      .split('T')[0];\n  }\n\n  // Convert Google Sheets time fraction to readable AM/PM time\n  let preferredTime = data[timeKey];\n\n  if (typeof preferredTime === 'number') {\n    const totalMinutes = Math.round(preferredTime * 24 * 60);\n\n    let hours = Math.floor(totalMinutes / 60) % 24;\n    const minutes = totalMinutes % 60;\n\n    const ampm = hours >= 12 ? 'PM' : 'AM';\n    const displayHour = hours % 12 || 12;\n\n    preferredTime =\n      `${displayHour}:${String(minutes).padStart(2, '0')} ${ampm}`;\n  }\n\n  return {\n    json: {\n      ...data,\n\n      requested_date: requestedDate,\n      preferred_time: preferredTime,\n      urgency: urgencyKey ? data[urgencyKey] : ''\n    }\n  };\n});"
+      },
+      "id": "79f7dcd9-d36b-523a-ac94-0c913413f68a"
+    },
+    {
+      "name": "Code (Calculate Total)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        -400
+      ],
+      "parameters": {
+        "jsCode": "const pricingItems = $input.all();\n\n// Get only the requests that passed the first IF\nconst intakeItems = $('If').all();\n\nreturn pricingItems.map((item, index) => {\n  const pricing = item.json.output ?? item.json;\n\n  const intakeRaw = intakeItems[index]?.json ?? {};\n  const intake = intakeRaw.output ?? intakeRaw;\n\n  const base = Number(pricing.base_price);\n  const travel = Number(pricing.travel_fee);\n  const urgencyFee = Number(pricing.urgency_fee);\n\n  return {\n    json: {\n      customer_name: intake.customer_name,\n      email: intake.email,\n      phone: intake.phone,\n      service_address: intake.service_address,\n      zip_code: intake.zip_code,\n      original_description: intake.original_description,\n      request_timestamp: intake.request_timestamp,\n      requested_date: intake.requested_date,\n      preferred_time: intake.preferred_time,\n      urgency: intake.urgency,\n\n      service_id: pricing.service_id,\n      service_name: pricing.service_name,\n      base_price: base,\n      travel_fee: travel,\n      urgency_fee: urgencyFee,\n\n      total_quote: base + travel + urgencyFee\n    }\n  };\n});"
+      },
+      "id": "4d5cfe11-60db-5cf8-a749-ddb72e008c04"
+    },
+    {
+      "name": "Add Customer Info",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2032,
+        -400
+      ],
+      "parameters": {
+        "jsCode": "const scheduleItems = $input.all();\nconst quoteItems = $('Code (Calculate Total)').all();\n\nreturn scheduleItems.map((item, index) => {\n  const scheduleRaw = item.json.output ?? item.json;\n\n  const quoteRaw = quoteItems[index]?.json ?? {};\n  const quote = quoteRaw.output ?? quoteRaw;\n\n  return {\n    json: {\n      ...quote,\n      appointment_option_1: scheduleRaw.appointment_option_1,\n      appointment_option_2: scheduleRaw.appointment_option_2,\n      appointment_option_3: scheduleRaw.appointment_option_3,\n      scheduling_conflict: scheduleRaw.scheduling_conflict,\n      conflict_reason: scheduleRaw.conflict_reason\n    }\n  };\n});"
+      },
+      "id": "afc9606e-5592-5aca-bfea-257287b29ee4"
+    },
+    {
+      "name": "Communications Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2592,
+        -416
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the Communications Agent for a handyman service company.\n\nCreate a concise and professional customer email using the information below.\n\nInput data:\n{{ JSON.stringify($json) }}\n\nThe email must include:\n1. A greeting using the customer's name.\n2. The interpreted service request and service name.\n3. An itemized quote showing:\n   - Base service price\n   - Travel fee\n   - Urgency fee\n   - Total quote\n4. Exactly three proposed appointment options.\n5. A clear statement that these appointment times are proposed options only and are NOT confirmed bookings.\n\nRules:\n- Do not invent any information.\n- Do not change any prices.\n- Do not recalculate the quote.\n- Do not claim an appointment has been booked or confirmed.\n- Keep the email concise, professional, and easy to understand.\n- If scheduling_conflict is true, clearly mention the conflict and explain that clarification is required.\n- Return only the required structured output.\nDo not use words such as \"Confirmation\", \"Confirmed\", or \"Booked\" in the email subject or body.\nUse a subject such as \"Handyman Service Quote and Appointment Options\".",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "6ce1a2c3-924e-5850-8342-59088675d70d"
+    },
+    {
+      "name": "OpenAI Chat Model3",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2640,
+        -128
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "id": "6214043a-b317-54ac-96ce-e1b948046b62"
+    },
+    {
+      "name": "Structured Output Parser3",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2768,
+        -160
+      ],
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"email_to\": \"demo@example.invalid\",\n  \"email_subject\": \"Handyman Service Quote and Appointment Options\",\n  \"email_body\": \"Dear Customer, ...\"\n}"
+      },
+      "id": "a224b2f8-7dc1-5443-8066-e9f0b86d44b2"
+    },
+    {
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2976,
+        -416
+      ],
+      "parameters": {
+        "sendTo": "={{ $json.output.email_to }}",
+        "subject": "={{ $json.output.email_subject }}",
+        "emailType": "text",
+        "message": "={{ $json.output.email_body }}",
+        "options": {}
+      },
+      "id": "0096c9d1-0872-5d18-aca1-6d8b921be26b"
+    },
+    {
+      "name": "Send a message1",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        192
+      ],
+      "parameters": {
+        "sendTo": "demo@example.invalid",
+        "subject": "Handyman Request Needs Clarification",
+        "emailType": "text",
+        "message": "=A handyman service request requires manual clarification.\n\nCustomer Name: {{ $json.output.customer_name }}\nEmail: {{ $json.output.email }}\nPhone: {{ $json.output.phone }}\n\nService Address: {{ $json.output.service_address }}\nZIP Code: {{ $json.output.zip_code }}\n\nOriginal Customer Description:\n{{ $json.output.original_description }}\n\nRequested Date: {{ $json.output.requested_date }}\nPreferred Time: {{ $json.output.preferred_time }}\nUrgency: {{ $json.output.urgency }}\n\nClarification Reason:\n{{ $json.output.clarification_reason }}\n\nNo service price has been assigned because the request could not be confidently matched to an active catalog service.",
+        "options": {}
+      },
+      "id": "1bb5b09d-26ed-5335-bad1-2a27b348026c"
+    },
+    {
+      "name": "If1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2240,
+        -400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "65d48860-c0aa-46af-9745-a23c08b861bb",
+              "leftValue": "={{ $json.scheduling_conflict }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4f4f773c-312f-5fe1-a89a-eb6e22d2e0c5"
+    },
+    {
+      "name": "Send a message2",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2416,
+        -208
+      ],
+      "parameters": {
+        "sendTo": "demo@example.invalid",
+        "subject": "Scheduling Conflict Requires Review",
+        "emailType": "text",
+        "message": "=A handyman request requires scheduling clarification.\n\nCustomer Name: {{ $json.customer_name }}\nCustomer Email: {{ $json.email }}\nPhone: {{ $json.phone }}\n\nService Address: {{ $json.service_address }}\nZIP Code: {{ $json.zip_code }}\n\nOriginal Description:\n{{ $json.original_description }}\n\nRequest Submitted At: {{ $json.request_timestamp }}\nRequested Date: {{ $json.requested_date }}\nPreferred Time: {{ $json.preferred_time }}\nUrgency: {{ $json.urgency }}\n\nService: {{ $json.service_name }}\nCurrent Quote: ${{ $json.total_quote }}\n\nScheduling Conflict:\n{{ $json.conflict_reason }}\n\nThe requested appointment conflicts with the selected urgency service window. Manual review is required before proposed appointment options are sent to the customer.",
+        "options": {}
+      },
+      "id": "86b659d7-da15-5b31-a630-36390621f313"
+    },
+    {
+      "name": "Check Urgency Window",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        -400
+      ],
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nfunction parseRequestedDate(dateStr, preferredTime) {\n  const dateText = String(dateStr || '').trim();\n\n  let year, month, day;\n\n  // Supports YYYY-MM-DD\n  if (/^\\d{4}-\\d{1,2}-\\d{1,2}$/.test(dateText)) {\n    const parts = dateText.split('-').map(Number);\n    year = parts[0];\n    month = parts[1];\n    day = parts[2];\n  }\n\n  // Supports MM/DD/YYYY\n  else if (/^\\d{1,2}\\/\\d{1,2}\\/\\d{4}$/.test(dateText)) {\n    const parts = dateText.split('/').map(Number);\n    month = parts[0];\n    day = parts[1];\n    year = parts[2];\n  }\n\n  else {\n    return null;\n  }\n\n  // Convert preferred time into an approximate clock time\n  let hour = 12;\n  let minute = 0;\n\n  const pref = String(preferredTime || '').trim();\n\n  if (/morning/i.test(pref)) {\n    hour = 9;\n  } else if (/afternoon/i.test(pref)) {\n    hour = 14;\n  } else if (/evening/i.test(pref)) {\n    hour = 18;\n  } else {\n    const match = pref.match(/(\\d{1,2}):(\\d{2})\\s*(AM|PM)/i);\n\n    if (match) {\n      hour = Number(match[1]);\n      minute = Number(match[2]);\n\n      const ampm = match[3].toUpperCase();\n\n      if (ampm === 'PM' && hour !== 12) hour += 12;\n      if (ampm === 'AM' && hour === 12) hour = 0;\n    }\n  }\n\n  return new Date(year, month - 1, day, hour, minute, 0);\n}\n\nfunction parseRequestTimestamp(timestamp) {\n  const text = String(timestamp || '').trim();\n\n  // Supports MM/DD/YYYY HH:mm:ss\n  const match = text.match(\n    /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})\\s+(\\d{1,2}):(\\d{2}):(\\d{2})$/\n  );\n\n  if (match) {\n    const month = Number(match[1]);\n    const day = Number(match[2]);\n    const year = Number(match[3]);\n    const hour = Number(match[4]);\n    const minute = Number(match[5]);\n    const second = Number(match[6]);\n\n    return new Date(year, month - 1, day, hour, minute, second);\n  }\n\n  // Fallback\n  const parsed = new Date(text);\n\n  return isNaN(parsed.getTime()) ? null : parsed;\n}\n\nreturn items.map(item => {\n  const data = item.json.output ?? item.json;\n\n  const submitted = parseRequestTimestamp(data.request_timestamp);\n\n  const requested = parseRequestedDate(\n    data.requested_date,\n    data.preferred_time\n  );\n\n  const urgencyText = String(data.urgency || '').toLowerCase();\n\n  let conflict = false;\n  let conflictReason = '';\n  let urgencyWindowHours = null;\n\n  // If dates cannot be parsed, flag for review\n  if (!submitted || !requested) {\n    return {\n      json: {\n        ...data,\n        scheduling_conflict: true,\n        conflict_reason: 'Unable to reliably parse the requested appointment date or request timestamp.',\n        urgency_window_hours: null\n      }\n    };\n  }\n\n  if (urgencyText.includes('high')) {\n    urgencyWindowHours = 24;\n\n    const deadline = new Date(\n      submitted.getTime() + 24 * 60 * 60 * 1000\n    );\n\n    conflict = requested > deadline;\n\n    if (conflict) {\n      conflictReason =\n        'Requested appointment is outside the 24-hour High urgency window.';\n    }\n\n  } else if (urgencyText.includes('medium')) {\n    urgencyWindowHours = 48;\n\n    const deadline = new Date(\n      submitted.getTime() + 48 * 60 * 60 * 1000\n    );\n\n    conflict = requested > deadline;\n\n    if (conflict) {\n      conflictReason =\n        'Requested appointment is outside the 48-hour Medium urgency window.';\n    }\n\n  } else if (urgencyText.includes('low')) {\n    urgencyWindowHours = 96;\n\n    const earliest = new Date(\n      submitted.getTime() + 72 * 60 * 60 * 1000\n    );\n\n    const latest = new Date(\n      submitted.getTime() + 96 * 60 * 60 * 1000\n    );\n\n    conflict = requested < earliest || requested > latest;\n\n    if (conflict) {\n      conflictReason =\n        'Requested appointment is outside the 3-to-4-day Low urgency window.';\n    }\n  }\n\n  return {\n    json: {\n      ...data,\n      scheduling_conflict: conflict,\n      conflict_reason: conflictReason,\n      urgency_window_hours: urgencyWindowHours\n    }\n  };\n});"
+      },
+      "id": "38a79a18-3c1e-57f2-903d-6c7d33f00443"
+    }
+  ],
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Date and Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Intake Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Intake Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "Intake Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intake Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Pricing Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Pricing Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Pricing Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets2": {
+      "ai_tool": [
+        [
+          {
+            "node": "Pricing Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets3": {
+      "ai_tool": [
+        [
+          {
+            "node": "Pricing Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Pricing Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pricing Agent": {
+      "main": [
+        [
+          {
+            "node": "Code (Calculate Total)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Scheduling Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Scheduling Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Date and Time": {
+      "main": [
+        [
+          {
+            "node": "Intake Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Calculate Total)": {
+      "main": [
+        [
+          {
+            "node": "Check Urgency Window",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scheduling Agent": {
+      "main": [
+        [
+          {
+            "node": "Add Customer Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Customer Info": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Communications Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Communications Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Communications Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Communications Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Urgency Window": {
+      "main": [
+        [
+          {
+            "node": "Scheduling Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
