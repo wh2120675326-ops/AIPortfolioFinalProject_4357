@@ -8,6 +8,12 @@ The current portfolio has six non-placeholder project entries listed below. Olde
 
 Project documents support answers about purpose, architecture, tools, contribution, demos and limitations. Project descriptions are factual reference material; they do not authorize the assistant to execute external actions.
 
+## Website membership versus other coursework
+
+Owner clarification: the Airbnb/Tableau project is a real project from another course and is not displayed on this website. Retain that experience in the broader personal knowledge base. Do not infer its course name or additional details from this clarification.
+
+For questions about this website, the portfolio, 作品集, or an ambiguous request for a portfolio example, use only the six entries below. For broader experience or other-course questions, other supported projects may be discussed with an explicit "other course project, not displayed on this website" label. The index establishes website membership; it does not negate other coursework.
+
 ## Current project index
 
 - Hui Wang's AI Assistant: /projects/personal-ai-chatbot/

@@ -68,9 +68,9 @@ class PersonalAITests(TestCase):
             state.version += 1
             chat.ACTIVE -= 1
 
-    def test_exact_exported_prompt_and_configuration(self):
+    def test_scope_updated_prompt_and_configuration(self):
         self.assertEqual(hashlib.sha256(chat.SYSTEM_PROMPT.encode()).hexdigest(),
-                         'b107d107ce9319fb7f87d1d211b7ed305e95ea0d9991d873f977f48fb60a8c62')
+                         '3c63403cf85ea140faec76f846693be9d832e5f37286a0045ef79d0fe862af37')
         self.post()
         state = self.current()
         task = state.task

@@ -496,11 +496,10 @@ demo. All other regular portfolio pages include a floating widget. Both mount
   stream over `fetch`; no automatic retry or canned answers.
 - `POST /api/personal-ai/new-chat/` — JSON `{}`, clearing active history.
 
-`portfolio/personal_ai_service.py` preserves the exported Playground System
-Prompt, gpt-4.1-2025-04-14 model, temperature 0.3, top_p 1, 256 output tokens,
+`portfolio/personal_ai_service.py` extends the exported Playground System
+Prompt with owner-confirmed website membership rules and retains the gpt-4.1-2025-04-14 model, temperature 0.3, top_p 1, 256 output tokens,
 default service tier, text format, empty reasoning options, streaming and the
-original include option. The include option does not enable Web Search. The only
-intentional generation change is **store=False**, as requested. No historical
+original include option. The include option does not enable Web Search. Provider-side response storage remains disabled with **store=False**. No historical
 Playground test messages, tool outputs, or retrieved documents are preloaded.
 The website never creates a Vector Store or uploads knowledge files.
 
@@ -538,7 +537,7 @@ widget's open/closed preference.
 
 Limits: 2,000 Unicode characters per message, a 12 KB JSON request body, 20
 attempted turns per conversation, at most 6,000 submitted conversation tokens
-(including the unchanged System Prompt), six generation attempts per minute per
+(including the scope-updated System Prompt), six generation attempts per minute per
 session AND remote IP, two concurrent generations globally, 128 active/idle
 conversation slots and 30 minutes of inactivity. File Search's retrieved context
 is managed by OpenAI; the 6,000-token limit bounds submitted conversation, not
@@ -689,3 +688,7 @@ assistant interfaces. One Chinese ML phrase was awkward (binary features versus
 classification); the same answer explicitly stated four output classes. This
 sampled validation does not establish error-free answers. No project business
 workflow, visitor file or personal original document was modified by the tests.
+
+## Assistant project scope clarification
+
+The website System Prompt now supplements the original Playground prompt with an explicit six-project website index. Ambiguous portfolio questions default to this index. The owner-confirmed Airbnb/Tableau project remains valid other-course experience and must be labeled as not displayed on this website. Other background knowledge remains available; no existing Vector Store documents are removed or overwritten. The local project reference records the same distinction; this change does not upload it to the Vector Store.
